@@ -4,6 +4,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { renderLines } from '../src/render/index.ts';
 import { mergeConfig } from '../src/config.ts';
 import { setLanguage } from '../src/i18n/index.ts';
@@ -262,12 +263,24 @@ test("the git files line keeps git's order and hides below 60 columns", () => {
     ...names.map((name) => ({ basename: name, fullPath: name, type: 'modified', lineDiff: { added: 1, deleted: 0 } })),
     { basename: 'outside.ts', fullPath: '../outside.ts', type: 'added' },
   ];
-  const status = { ...gitStatus, fileStats: { ...gitStatus.fileStats, trackedFiles } };
+  const status = { ...gitStatus, fileStats: { ...gitStatus.fileStats, cdup: '', trackedFiles } };
   const c = ctx({ gitStatus: status, stdin: { cwd }, config: gitConfig });
   const files = raw(c, 120).at(-1);
   assert.equal(plain(files), '~a.ts(+1)  ~b.ts(+1)  ~c.ts(+1)  ~d.ts(+1)  ~e.ts(+1)  ~f.ts(+1)  +2 more  ?3');
-  assert.ok(files.includes(`file://${cwd}/a.ts`));
+  assert.ok(files.includes(pathToFileURL(path.join(cwd, 'a.ts')).href));
   assert.ok(!lines(c, 59).some((line) => line.includes('a.ts')));
+});
+
+test('the git files line links paths from the top of the work tree when cwd is a subdirectory', () => {
+  const cwd = path.join(tmpdir(), 'hud-files', 'src');
+  const trackedFiles = [
+    { basename: 'main.ts', fullPath: 'src/main.ts', type: 'modified' },
+    { basename: 'README.md', fullPath: 'README.md', type: 'modified' },
+  ];
+  const status = { ...gitStatus, fileStats: { ...gitStatus.fileStats, cdup: '../', trackedFiles } };
+  const files = raw(ctx({ gitStatus: status, stdin: { cwd }, config: gitConfig }), 120).at(-1);
+  assert.ok(files.includes(pathToFileURL(path.join(cwd, 'main.ts')).href));
+  assert.doesNotMatch(files, /file:[^\x1b]*README\.md/, 'a file outside cwd gets no link');
 });
 
 test('showSeparators puts a rule before the first activity line, clamped to the width', () => {

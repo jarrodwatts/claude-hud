@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -102,6 +102,21 @@ test('getGitStatus attaches line diffs, including to renamed and unusually named
     assert.deepEqual(status?.lineDiff, { added: 4, deleted: 0 });
     const byPath = Object.fromEntries(status.fileStats.trackedFiles.map((file) => [file.fullPath, file.lineDiff]));
     assert.deepEqual(byPath, { 'renamed.txt': { added: 1, deleted: 0 }, [odd]: { added: 3, deleted: 0 } });
+  });
+});
+
+test('getGitStatus reports where git\'s paths start when cwd is a subdirectory', async () => {
+  await withRepo(async ({ dir, git, write }) => {
+    await mkdir(path.join(dir, 'src'));
+    await write('src/main.ts', 'a\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'files');
+    await write('src/main.ts', 'a\nb\n');
+
+    const status = await getGitStatus(path.join(dir, 'src'), { lineDiffs: true });
+    assert.equal(status?.fileStats?.cdup, '../');
+    assert.deepEqual(status.fileStats.trackedFiles.map((file) => [file.fullPath, file.lineDiff]), [['src/main.ts', { added: 1, deleted: 0 }]]);
+    assert.equal((await getGitStatus(dir, { lineDiffs: true }))?.fileStats?.cdup, '');
   });
 });
 

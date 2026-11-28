@@ -78,7 +78,7 @@ export function gitFilesLine(f: Frame): string | null {
   const prefix = { added: '+', deleted: '-', modified: '~' } as const;
   const entries = files.slice(0, MAX_FILES).map((file) => {
     const color = colorFor[file.type];
-    const resolved = cwd ? insideCwd(cwd, file.fullPath) : null;
+    const resolved = cwd && stats.cdup !== undefined ? insideCwd(cwd, path.join(stats.cdup, file.fullPath)) : null;
     const name = color(sanitizeDisplayText(file.basename));
     let entry = `${color(prefix[file.type])}${resolved ? safeHyperlink(getFileHref(resolved), name) : name}`;
     const diff = file.lineDiff;

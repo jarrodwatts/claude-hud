@@ -584,6 +584,7 @@ export function createProbes({ cwd, argv = process.argv, env = process.env, usag
     // diff-index, not diff: porcelain diff refreshes stale stat data into .git/index whatever
     // --no-optional-locks says, and a timeout mid-write leaves .git/index.lock behind.
     'git.numstat': () => git(['diff-index', '-M', '--numstat', '-z', '--ignore-submodules=dirty', 'HEAD'], 2000),
+    'git.cdup': () => git(['rev-parse', '--show-cdup'], 1000, false),
     'git.branch': () => git(['rev-parse', '--abbrev-ref', 'HEAD'], 1000, false),
     'git.describe': () => git(['describe', '--tags', '--exact-match', 'HEAD'], 1000, false),
     jj: async () => {
