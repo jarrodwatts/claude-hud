@@ -57,6 +57,7 @@ function elementLine(f: Frame, element: HudElement, align: LabelAlign = {}): str
     case 'sessionTime': return sessionTimeLine(f);
     case 'sessionTokens': return f.config?.display?.showSessionTokens ? sessionTokensSummary(f, t('label.tokens')) : null;
     case 'cost': return costPart(f);
+    case 'compactions': return compactionsPart(f);
     default: return activityLine(f, element);
   }
 }
@@ -145,8 +146,11 @@ export function expandedLines(f: Frame): string[] {
     const tokens = elementLine(f, 'sessionTokens');
     if (tokens) lines.push(tokens);
   }
-  const compactions = compactionsPart(f);
-  if (compactions) lines.push(compactions);
+  // The compactions count works the same way.
+  if (!order.includes('compactions')) {
+    const compactions = elementLine(f, 'compactions');
+    if (compactions) lines.push(compactions);
+  }
 
   const firstActivity = rows.findIndex(({ activity }) => activity);
   if (f.config?.showSeparators && firstActivity > 0) {

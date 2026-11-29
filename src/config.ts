@@ -46,6 +46,7 @@ const ELEMENTS = [
   'sessionTime',
   'sessionTokens',
   'cost',
+  'compactions',
 ] as const;
 
 // Orderable segments of the first line, shared by the expanded and compact layouts.
@@ -97,9 +98,10 @@ export interface HudColorOverrides {
   barEmpty: string;
 }
 
-// sessionTokens and cost are left out so they keep their built-in place (the tokens summary's
-// last line, cost on the first line) until they're placed.
-export const DEFAULT_ELEMENT_ORDER: HudElement[] = ELEMENTS.filter(element => element !== 'sessionTokens' && element !== 'cost');
+// sessionTokens, cost and compactions are left out so they keep their built-in place (the tokens
+// summary's and the compactions count's last lines, cost on the first line) until they're placed.
+const PLACED_ON_REQUEST: readonly HudElement[] = ['sessionTokens', 'cost', 'compactions'];
+export const DEFAULT_ELEMENT_ORDER: HudElement[] = ELEMENTS.filter(element => !PLACED_ON_REQUEST.includes(element));
 export const DEFAULT_MERGE_GROUPS: HudElement[][] = [['context', 'usage']];
 // Empty keeps each renderer's native order until the user moves a segment.
 export const DEFAULT_PROJECT_LINE_ORDER: FirstLineSegment[] = [];
