@@ -4,6 +4,8 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-29
+
 ### Added
 - In the compact layout, `projectLineOrder` can move the `display.showCompactions` count. List `compactions`: for example `["model", "compactions"]` puts it right after the model and context bar. Left out, it stays where it was. Thanks to @C0DECHEF (#885).
 
