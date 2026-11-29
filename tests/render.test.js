@@ -417,6 +417,25 @@ test('the session token summary keeps its last line until elementOrder places it
   assert.deepEqual(lines(ctx({ transcript, config: { ...placed, display: {} } })).length, 1, 'placed but turned off draws nothing');
 });
 
+test('the compactions count keeps its last line until elementOrder places it', () => {
+  const transcript = { compactionCount: 2 };
+  const show = { showCompactions: true };
+  assert.equal(lines(ctx({ transcript, config: { display: show } })).at(-1), 'Compactions: 2', 'the default order leaves it last');
+  assert.equal(lines(ctx({ transcript, config: { display: show, elementOrder: ['project', 'context'] } })).at(-1), 'Compactions: 2', 'so does an older custom order');
+
+  const merged = lines(ctx({
+    transcript,
+    config: { display: { ...show, mergeGroups: [['context', 'compactions']] }, elementOrder: ['project', 'context', 'compactions'] },
+  }));
+  assert.equal(merged.length, 2);
+  assert.match(merged[1], /^Context .*│ Compactions: 2$/);
+
+  const placed = { display: show, elementOrder: ['compactions', 'project'] };
+  assert.equal(lines(ctx({ transcript, config: placed }))[0], 'Compactions: 2');
+  assert.equal(lines(ctx({ transcript: {}, config: placed })).length, 1, 'no compaction yet draws nothing');
+  assert.equal(lines(ctx({ transcript, config: { ...placed, display: {} } })).length, 1, 'placed but turned off draws nothing');
+});
+
 test('cost keeps its first-line spot until elementOrder places it', () => {
   const stdin = { cost: { total_cost_usd: 1.2345 } };
   const show = { showCost: true };

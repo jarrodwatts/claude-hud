@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `compactions` can be listed in `elementOrder`, so `display.mergeGroups` can put the `display.showCompactions` count on another row, for example beside context and usage. Left out, it stays on its own last line as before. Thanks to @C0DECHEF (#885).
+
 ## [0.15.5] - 2026-11-23
 
 ### Fixed
