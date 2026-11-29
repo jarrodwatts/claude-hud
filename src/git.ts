@@ -20,6 +20,8 @@ export interface FileStats {
   added: number;
   deleted: number;
   untracked: number;
+  /** Paths in `trackedFiles` start at the work tree's top level; this is that top level relative to cwd. */
+  cdup?: string;
   trackedFiles: TrackedFile[];
 }
 
@@ -79,7 +81,10 @@ export async function getGitStatus(ask: Ask, options: GitStatusOptions = {}): Pr
 
   status.fileStats = parsed.fileStats;
   if (options.lineDiffs) {
-    const numstat = stdoutOf(await run(ask, 'git.numstat'));
+    const answers = await ask(['git.numstat', 'git.cdup']);
+    const cdup = stdoutOf(answers['git.cdup'] as GitAnswer);
+    if (cdup !== null) status.fileStats.cdup = cdup.trim();
+    const numstat = stdoutOf(answers['git.numstat'] as GitAnswer);
     if (numstat === null) {
       debug('git diff-index --numstat failed');
       return status;
