@@ -228,6 +228,13 @@ test('projectLineOrder keeps listed parts together around unkeyed ones (#877)', 
   assert.ok(line.includes('⏱️  5m | my-project'), line);
 });
 
+test('projectLineOrder can move the compactions count in the compact layout (#885)', () => {
+  const config = compact({ projectLineOrder: ['model', 'compactions'], display: { showCompactions: true, showDuration: true } });
+  const stdin = { cost: { total_duration_ms: 5 * MINUTE } };
+  const line = lines(ctx({ stdin, config, transcript: { compactionCount: 2 } }))[0];
+  assert.equal(line, '[Opus] █████░░░░░ 45% | Compactions: 2 | my-project | ⏱️  5m');
+});
+
 const gitStatus = { branch: 'main', isDirty: true, ahead: 3, behind: 1, lineDiff: { added: 12, deleted: 4 }, fileStats: { modified: 2, added: 1, deleted: 1, untracked: 3, trackedFiles: [] } };
 const gitConfig = { gitStatus: { showAheadBehind: true, showFileStats: true, showWorktree: true, pushWarningThreshold: 2, pushCriticalThreshold: 3 } };
 
