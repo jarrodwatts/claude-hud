@@ -277,6 +277,16 @@ test("the git files line keeps git's order and hides below 60 columns", () => {
   assert.ok(!lines(c, 59).some((line) => line.includes('a.ts')));
 });
 
+test('a running Bash target is cut from the start, not shortened like a path (#890)', () => {
+  const bash = (target) => ({ id: target, name: 'Bash', status: 'running', target, startTime: ago(MINUTE) });
+  const config = { display: { showTools: true } };
+  const shown = (target) => lines(ctx({ transcript: { tools: [bash(target)] }, config }))[2];
+  assert.equal(shown('git -C /home/me/project status'), '◐ Bash: git -C /home/me/p...');
+  assert.equal(shown('curl -s https://example.com/ap...'), '◐ Bash: curl -s https://e...');
+  assert.equal(shown('npm test -- --watch'), '◐ Bash: npm test -- --watch');
+  assert.equal(shown('echo \x1b[31mred\x1b[0m'), '◐ Bash: echo red');
+});
+
 test('showSeparators puts a rule before the first activity line, clamped to the width', () => {
   const tool = { id: '1', name: 'Read', status: 'completed', startTime: ago(MINUTE) };
   const config = { showSeparators: true, display: { showTools: true } };
