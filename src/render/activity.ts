@@ -35,7 +35,9 @@ function toolsLine(f: Frame): string | null {
     .filter((tool) => tool.status === 'running')
     .slice(-2)
     .map((tool) => {
-      const target = tool.target ? label(`: ${shortenPath(tool.target)}`, colors) : '';
+      // A Bash target is a command line, not a path: keep the program name.
+      const shown = !tool.target ? '' : tool.name === 'Bash' ? truncateString(sanitizeDisplayText(tool.target), 20) : shortenPath(tool.target);
+      const target = shown ? label(`: ${shown}`, colors) : '';
       return `${yellow('◐')} ${cyan(shortenToolName(tool.name, maxLength))}${target}`;
     });
 
