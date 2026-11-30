@@ -8,6 +8,36 @@ All notable changes to Claude HUD will be documented in this file.
 - Windows with Git Bash: the status line now runs when the path to Node has non-ASCII characters, such as a Chinese user name, or a `%`, and when the Claude config folder's path has a `%` or `&`. Your cmd `AutoRun` no longer runs on every refresh, so its output no longer shows up in the HUD. Set the HUD up again with `/hud` to get the new command.
 - Windows without Git Bash: the status line now runs when the path to Node or to the Claude config folder has a space, as the default `C:\Program Files\nodejs` does, or a `%`, `&`, `'`, `$`, `;` or `(`. Set the HUD up again with `/hud` to get the new command.
 
+## [0.17.1] - 2026-11-30
+
+### Fixed
+- On the tools line, a running Bash command is now cut from the start instead of shortened like a file path, so the program name stays visible: `git -C /home/me/project status` shows as `git -C /home/me/p...` instead of `.../project status`. Thanks to @konsailabs (#890).
+
+## [0.17.0] - 2026-11-29
+
+### Added
+- In the compact layout, `projectLineOrder` can move the `display.showCompactions` count. List `compactions`: for example `["model", "compactions"]` puts it right after the model and context bar. Left out, it stays where it was. Thanks to @C0DECHEF (#885).
+
+## [0.16.0] - 2026-11-29
+
+### Added
+- `compactions` can be listed in `elementOrder`, so `display.mergeGroups` can put the `display.showCompactions` count on another row, for example beside context and usage. Left out, it stays on its own last line as before. Thanks to @C0DECHEF (#885).
+
+## [0.15.5] - 2026-11-23
+
+### Fixed
+- `projectLineOrder` keeps the segments you list next to each other. Before, a part you can't order, such as `Usage` in the compact layout, could end up between them, so `cost` showed after `Usage`. Thanks to @j0hanz (#877).
+
+## [0.15.4] - 2026-11-20
+
+### Fixed
+- Declining an MCP tool call at the permission prompt no longer marks that server with `⚠`. A real error still does. Thanks to @plttn (#873).
+
+## [0.15.3] - 2026-11-10
+
+### Added
+- `display.weeklyCostPeriod` option. Set it to a weekday such as `"monday"` and `Week $…` counts calendar weeks: it clears at 00:00 local time on that day instead of when the 7-day quota window rolls over, so it also shows with an API key. The `Weekly` usage bar still follows the quota window. `"quota"` by default (#867).
+
 ## [0.15.2] - 2026-11-08
 
 ### Added
