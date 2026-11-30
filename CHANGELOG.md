@@ -4,6 +4,11 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-11-30
+
+### Fixed
+- On the tools line, a running Bash command is now cut from the start instead of shortened like a file path, so the program name stays visible: `git -C /home/me/project status` shows as `git -C /home/me/p...` instead of `.../project status`. Thanks to @konsailabs (#890).
+
 ## [0.17.0] - 2026-11-29
 
 ### Added
