@@ -4,6 +4,11 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-01
+
+### Fixed
+- In a forked session, a background agent that finished before the fork no longer stays shown as running. The completion notice in a task-notification user turn now marks it done. Thanks to @xmw9160 (#893).
+
 ## [0.17.1] - 2026-11-30
 
 ### Fixed
