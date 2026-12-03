@@ -22,6 +22,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "gitStatus.pushCriticalThreshold": "Color the ahead count with the critical color at or above this unpushed-commit count (`0` disables it)",
   "gitStatus.showFileStats": "Show file change counts `!M +A ✘D ?U`",
   "gitStatus.showWorktree": "In a linked git worktree, show its name after the branch, e.g. `git:(feat/x) ⎇ feat-x`",
+  "gitStatus.protectedBranches": "Branch names to flag, e.g. `[\"main\", \"master\"]`. On a listed branch the name shows as `🚨main🚨` in the critical color. Names match exactly. Empty by default",
   "gitStatus.branchOverflow": "Keep current truncation behavior or let the git block wrap onto its own line boundary when possible",
   "jjStatus.enabled": "Opt in to jj (Jujutsu) status. When enabled and a real `.jj` directory is found, jj is used instead of git for that repo — never both",
   "jjStatus.showDirty": "Show `*` when the working-copy commit differs from its parent",
