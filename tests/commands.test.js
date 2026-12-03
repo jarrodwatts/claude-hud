@@ -7,9 +7,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { configKeys } from '../src/config.ts';
+import { configKeys, mergeConfig } from '../src/config.ts';
 import { DESCRIPTIONS } from '../src/schema.ts';
-import { mask, scrubStdin } from '../src/commands.ts';
+import { mask, scrubConfig, scrubStdin } from '../src/commands.ts';
 
 const hud = fileURLToPath(new URL('../hud.mjs', import.meta.url));
 
@@ -171,6 +171,11 @@ test('report prints a case that fits the fixture schema and leaks nothing privat
   assert.equal(unknown.status, 1);
   assert.match(unknown.stdout, /Not in the case vocabulary/);
 }));
+
+test('a report masks each protected branch name (#902)', () => {
+  const config = mergeConfig({ gitStatus: { protectedBranches: ['main', 'acme-incident'] } });
+  assert.deepEqual(scrubConfig(config).gitStatus.protectedBranches, ['xxxx', 'xxxxxxxxxxxxx']);
+});
 
 test('masking keeps display width: a cell per x, a wide character per 全', () => {
   assert.equal(mask('my-project'), 'xxxxxxxxxx');

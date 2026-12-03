@@ -253,7 +253,8 @@ export function scrubConfig(config: HudConfig): Raw {
   for (const entry of configKeys()) {
     const value = getPath(config, entry.key);
     if (JSON.stringify(value) === JSON.stringify(entry.default)) continue;
-    setPath(out, entry.key, entry.freeText && typeof value === "string" ? mask(value) : value);
+    const masked = (item: unknown) => (typeof item === "string" ? mask(item) : item);
+    setPath(out, entry.key, entry.freeText ? (Array.isArray(value) ? value.map(masked) : masked(value)) : value);
   }
   return out;
 }

@@ -246,6 +246,14 @@ test('git shows line diffs in expanded and file counts in compact', () => {
   assert.equal(lines(ctx({ gitStatus, config: { gitStatus: { enabled: false } } }))[0], '[Opus] │ my-project');
 });
 
+test('protectedBranches wraps a listed branch in 🚨, in the critical color (#902)', () => {
+  const config = { gitStatus: { protectedBranches: ['main', 'master'] } };
+  assert.equal(lines(ctx({ gitStatus, config }))[0], '[Opus] │ my-project git:(🚨main*🚨)');
+  assert.ok(raw(ctx({ gitStatus, config }))[0].includes(`${RED}🚨main*🚨`));
+  assert.equal(lines(ctx({ gitStatus: { ...gitStatus, branch: 'feat/x' }, config }))[0], '[Opus] │ my-project git:(feat/x*)');
+  assert.equal(lines(ctx({ gitStatus }))[0], '[Opus] │ my-project git:(main*)');
+});
+
 test('git branchOverflow wrap puts git in its own part', () => {
   const config = { gitStatus: { branchOverflow: 'wrap' } };
   assert.equal(lines(ctx({ gitStatus, config }))[0], '[Opus] │ my-project │ git:(main*)');

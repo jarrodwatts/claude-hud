@@ -1,0 +1,30 @@
+{
+  "note": "gitStatus.protectedBranches wraps a listed branch in 🚨 (#902). Replays a clean checkout of main.",
+  "columns": 100,
+  "stdin": {
+    "model": {
+      "display_name": "Opus 5.5"
+    },
+    "context_window": {
+      "used_percentage": 11,
+      "context_window_size": 1000000
+    },
+    "cwd": "/home/user/proj"
+  },
+  "facts": {
+    "git.status": {
+      "stdout": "# branch.oid 0123456789abcdef0123456789abcdef01234567\u0000# branch.head main\u0000"
+    }
+  },
+  "config": {
+    "gitStatus": {
+      "protectedBranches": ["main", "master"]
+    }
+  },
+  "expect": [
+    "exit 0",
+    "only safe escapes",
+    "no line wider than columns",
+    "contains 🚨main🚨"
+  ]
+}
