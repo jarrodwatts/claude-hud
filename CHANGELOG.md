@@ -4,6 +4,8 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-03
+
 ### Added
 - Brazilian Portuguese labels: set `language` to `pt-BR` (#899).
 
