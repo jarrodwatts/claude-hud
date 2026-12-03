@@ -2,8 +2,12 @@ import os from 'node:os';
 import type { MemoryInfo } from './types.ts';
 
 type RawMemory = { totalBytes: number; freeBytes: number };
-/** The `memory` probe's answer: /proc/meminfo on Linux, vm_stat output on macOS. */
-export type MemoryFacts = { meminfo?: string | null; vmStat?: string | null } | null | undefined;
+/** The `memory` probe's answer: cgroup counters or /proc/meminfo on Linux, vm_stat output on macOS. */
+export type MemoryFacts = {
+  cgroup?: { limitBytes: number; currentBytes: number };
+  meminfo?: string | null;
+  vmStat?: string | null;
+} | null | undefined;
 
 export function parseVmStat(output: string): { pageSize: number; active: number; wired: number } | null {
   const pageSize = /page size of (\d+) bytes/.exec(output)?.[1];
@@ -21,8 +25,13 @@ export function parseLinuxMeminfo(output: string): RawMemory | null {
 }
 
 // os.freemem() leaves out reclaimable cache, overstating use, so use the OS's own
-// accounting where there is one: active + wired pages on macOS, MemAvailable on Linux.
+// accounting where there is one: active + wired pages on macOS, cgroup counters
+// or MemAvailable on Linux.
 export function readMemory(facts: MemoryFacts): RawMemory {
+  if (facts?.cgroup) {
+    const { limitBytes, currentBytes } = facts.cgroup;
+    return { totalBytes: limitBytes, freeBytes: limitBytes - currentBytes };
+  }
   const linux = facts?.meminfo ? parseLinuxMeminfo(facts.meminfo) : null;
   if (linux) return linux;
   const vm = facts?.vmStat ? parseVmStat(facts.vmStat) : null;
