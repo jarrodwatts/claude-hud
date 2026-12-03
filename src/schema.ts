@@ -5,7 +5,7 @@ import { configKeys, type ConfigKey } from "./config.ts";
 // checks that every config key has a description here and nothing else does.
 
 export const DESCRIPTIONS: Record<string, string> = {
-  language: "HUD label language. Use `zh` or `zh-Hans` for Simplified Chinese and `zh-Hant` or `zh-TW` for Traditional Chinese.",
+  language: "HUD label language. Use `zh` or `zh-Hans` for Simplified Chinese and `zh-Hant` or `zh-TW` for Traditional Chinese, and `pt-BR` for Brazilian Portuguese.",
   lineLayout: "Layout: `expanded` (multi-line) or `compact` (single line)",
   showSeparators: "In `compact` layout, draw a rule between the session line and the activity lines",
   pathLevels: "Directory levels to show in project path, or `full` to show the entire absolute path",

@@ -90,7 +90,7 @@ test('boolean options accept only booleans', () => {
 
 test('enum options accept only their listed values', () => {
   const enums = {
-    language: ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW'],
+    language: ['en', 'zh', 'zh-Hans', 'zh-Hant', 'zh-TW', 'pt-BR'],
     lineLayout: ['compact', 'expanded'],
     pathLevels: [1, 2, 3, 'full'],
     'gitStatus.branchOverflow': ['truncate', 'wrap'],
