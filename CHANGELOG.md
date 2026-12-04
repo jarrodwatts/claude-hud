@@ -4,6 +4,8 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-04
+
 ### Fixed
 - With `display.contextValue` set to `both`, the context value no longer puts Claude Code's percent over the full `context_window_size` when Claude Code measured that percent against its smaller auto-compact window. It showed `18% (86k/1.0M)`; it now shows `18% (86k)`. Set `display.autoCompactWindow` to your window size to see the ratio (#905).
 
