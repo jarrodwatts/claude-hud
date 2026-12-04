@@ -1,0 +1,101 @@
+{
+  "note": "Native used_percentage measured against a smaller window must not be shown over context_window_size (#905).",
+  "columns": 116,
+  "stdin": {
+    "session_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "transcript_path": "/xxxx/xxxxxxx/xxxxxxxx/xxx/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "cwd": "/xx",
+    "prompt_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "effort": {
+      "level": "high"
+    },
+    "model": {
+      "id": "claude-opus-5-5",
+      "display_name": "Opus 5.5"
+    },
+    "workspace": {
+      "current_dir": "/xx",
+      "project_dir": "/xx",
+      "added_dirs": []
+    },
+    "version": "2.1.336",
+    "output_style": {
+      "name": "xxxxxxx"
+    },
+    "cost": {
+      "total_cost_usd": 0.9077031999999999,
+      "total_duration_ms": 212894,
+      "total_api_duration_ms": 65243,
+      "total_lines_added": 0,
+      "total_lines_removed": 0
+    },
+    "context_window": {
+      "total_input_tokens": 86104,
+      "total_output_tokens": 752,
+      "context_window_size": 1000000,
+      "current_usage": {
+        "input_tokens": 2,
+        "output_tokens": 752,
+        "cache_creation_input_tokens": 1447,
+        "cache_read_input_tokens": 84655
+      },
+      "used_percentage": 18,
+      "remaining_percentage": 82
+    },
+    "exceeds_200k_tokens": false,
+    "prompt_cache": {
+      "warm": true,
+      "caching_observed": true,
+      "ttl": "1h",
+      "expires_at": 1796410587,
+      "requests": 14,
+      "misses": 0,
+      "expected_rebuilds": 0,
+      "hit_ratio": 0.9358222279760604,
+      "cache_write_tokens": 71355,
+      "miss_recache_tokens": 0,
+      "last_miss_at": null,
+      "last_miss_cause": null,
+      "miss_causes": {},
+      "recache_tokens_if_cold": 86104
+    },
+    "fast_mode": false,
+    "thinking": {
+      "enabled": true
+    },
+    "rate_limits": {
+      "seven_day": {
+        "used_percentage": 4,
+        "resets_at": 1796860800
+      }
+    }
+  },
+  "expect": [
+    "exit 0",
+    "only safe escapes",
+    "no line wider than columns",
+    "every line closes its OSC 8 link",
+    "lacks /1.0M)",
+    "contains 18%"
+  ],
+  "config": {
+    "pathLevels": 3,
+    "maxWidth": 200,
+    "forceMaxWidth": true,
+    "display": {
+      "contextValue": "both",
+      "showConfigCounts": true,
+      "showCost": true,
+      "showDuration": true,
+      "usageCompact": true,
+      "showTools": true,
+      "toolsMaxVisible": 0,
+      "showAgents": true,
+      "showTodos": true,
+      "sevenDayThreshold": 0
+    },
+    "colors": {
+      "label": 252
+    }
+  }
+}

@@ -14,6 +14,8 @@ export interface ContextUsage {
   percent: number;
   tokens: number;
   size: number;
+  // Set when used_percentage was measured against a window other than `size`.
+  otherWindow?: true;
 }
 
 const toPercent = (value: number): number => Math.min(100, Math.max(0, Math.round(value)));
@@ -36,7 +38,10 @@ export function getContextUsage(
   const size = window?.context_window_size ?? 0;
   const native = window?.used_percentage;
   if (typeof native === 'number' && Number.isFinite(native) && native > 0) {
-    return { percent: toPercent(native), tokens, size };
+    // Claude Code may measure the percent against its smaller auto-compact window (#905).
+    // Small percents are skipped: rounding alone makes their implied window look small.
+    const otherWindow = live > 0 && size > 0 && native >= 5 && (live * 100) / native < size * 0.8;
+    return otherWindow ? { percent: toPercent(native), tokens, size, otherWindow } : { percent: toPercent(native), tokens, size };
   }
   return { percent: size > 0 ? toPercent((tokens / size) * 100) : 0, tokens, size };
 }
