@@ -2,7 +2,7 @@ import { formatBytes } from '../memory.ts';
 import { t } from '../i18n/index.ts';
 import { displayLabel } from '../utils/sanitize.ts';
 import type { Frame } from './frame.ts';
-import { critical, dim, getContextColor, getQuotaColor, label, quotaBar, RESET, warning } from './colors.ts';
+import { critical, dim, getContextColor, getQuotaColor, label, quotaBar, quotaThresholds, RESET, warning } from './colors.ts';
 import { outputStyle } from './derive.ts';
 import { barLabel, type LabelAlign } from './labels.ts';
 import { addedDirs, configCountParts } from './parts.ts';
@@ -86,8 +86,9 @@ export function memoryLine(f: Frame, align: LabelAlign = {}): string | null {
   if (f.config?.lineLayout !== 'expanded' || f.config?.display?.showMemoryUsage !== true || !memory) return null;
   const colors = f.config?.colors;
   const prefix = barLabel('label.approxRam', colors, { ...align, includeMemoryInWidth: true });
-  const percent = `${getQuotaColor(memory.usedPercent, colors)}${memory.usedPercent}%${RESET}`;
-  const bar = quotaBar(memory.usedPercent, f.barWidth, colors);
+  const thresholds = quotaThresholds(f.config?.display);
+  const percent = `${getQuotaColor(memory.usedPercent, colors, null, thresholds)}${memory.usedPercent}%${RESET}`;
+  const bar = quotaBar(memory.usedPercent, f.barWidth, colors, null, thresholds);
   return `${prefix} ${bar} ${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)} (${percent})`;
 }
 
