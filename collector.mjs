@@ -236,6 +236,8 @@ function readCgroupMemory() {
   let dir = path.posix.resolve(root, `.${group}`);
   while (true) {
     const limitBytes = readCgroupBytes(path.posix.join(dir, 'memory.max'));
+    // A zero hard limit cannot produce a usable RAM total; fall back to host accounting.
+    if (limitBytes === 0) return null;
     if (limitBytes !== null) {
       const currentBytes = readCgroupBytes(path.posix.join(dir, 'memory.current'));
       return currentBytes === null ? null : { limitBytes, currentBytes };

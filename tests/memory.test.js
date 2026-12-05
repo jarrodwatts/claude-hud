@@ -59,6 +59,16 @@ test('Linux RAM falls back to MemAvailable when cgroup memory is unavailable', l
     });
     assert.deepEqual(usage, expected);
   });
+  await t.test('zero hard limit even when an ancestor has a positive limit', async (t) => {
+    const usage = await probeLinuxMemory(t, {
+      '/proc/self/cgroup': '0::/claude.scope\n',
+      [`${cgroupRoot}/claude.scope/memory.max`]: '0\n',
+      [`${cgroupRoot}/claude.scope/memory.current`]: '0\n',
+      [`${cgroupRoot}/memory.max`]: `${4 * gib}\n`,
+      [`${cgroupRoot}/memory.current`]: `${gib}\n`,
+    });
+    assert.deepEqual(usage, expected);
+  });
   await t.test('limit without a readable usage value', async (t) => {
     const usage = await probeLinuxMemory(t, {
       '/proc/self/cgroup': '0::/claude.scope\n',
