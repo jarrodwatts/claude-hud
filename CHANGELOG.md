@@ -4,8 +4,10 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-05
+
 ### Added
-- `display.usageWarningThreshold` (default 75) and `display.usageCriticalThreshold` (default 90) set the percentages at which usage bars and percentages turn the warning and critical colours, like the context thresholds. Set them to 70 and 85 to go amber and red sooner. Pace still raises the colour. Defaults are unchanged.
+- `display.usageWarningThreshold` (default 75) and `display.usageCriticalThreshold` (default 90) set the percentages at which usage bars and percentages turn the warning and critical colours, like the context thresholds. Set them to 70 and 85 to go amber and red sooner. Pace still raises the colour. Defaults are unchanged. Thanks to @KennethWKZ (#910).
 - `display.showLastTurnTokens` shows the tokens used since your last prompt, e.g. `Last turn 48k`. It sits with the `display.showSessionTokens` summary, or on its own last line when that is off. Off by default (#912).
 
 ## [0.20.0] - 2026-12-05
