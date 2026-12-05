@@ -14,6 +14,7 @@ export const ptBR: Messages = {
   "label.today": "Hoje",
   "label.week": "Semana",
   "label.tokens": "Tokens",
+  "label.lastTurn": "Último turno",
   "label.sessionStarted": "Início",
   "label.lastReply": "Última resposta",
   "label.advisor": "Consultor",

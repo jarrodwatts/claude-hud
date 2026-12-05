@@ -47,6 +47,8 @@ interface Entry {
   content?: unknown;
   timestamp?: string;
   isSidechain?: boolean;
+  isMeta?: boolean;
+  isCompactSummary?: boolean;
   advisorModel?: unknown;
   message?: { id?: unknown; model?: unknown; content?: Block[] | string; usage?: Usage };
   toolUseResult?: { resolvedModel?: unknown; isAsync?: unknown; status?: unknown };
@@ -66,6 +68,14 @@ const count = (value: unknown): number =>
 function addUsage(total: SessionTokenUsage, usage: SessionTokenUsage): void {
   for (const field of USAGE_FIELDS) total[field] += usage[field];
 }
+
+// A main-conversation user turn starts a new turn, unless it is a tool result, a compaction's
+// summary, or a background task's notification: those continue the turn already running.
+const isPrompt = (entry: Entry): boolean =>
+  entry.type === 'user' && entry.isSidechain !== true && entry.isMeta !== true
+  && entry.isCompactSummary !== true && entry.origin?.kind !== 'task-notification'
+  && (typeof entry.message?.content === 'string'
+    || (Array.isArray(entry.message?.content) && !entry.message.content.some((block) => block?.type === 'tool_result')));
 
 const name = (value: unknown): string | undefined => displayLabel(value, NAME_MAX_LEN, '…') || undefined;
 
@@ -142,6 +152,11 @@ class Parser {
   private usageById = new Map<string, SessionTokenUsage>();
   private settled: SessionTokenUsage = { ...ZERO_USAGE };
   private lastIdlessUsage: string | undefined;
+  // The latest turn's usage: its message ids, plus idless and evicted usage. A prompt only marks the
+  // turn pending, so the previous turn's total stays shown until the new turn's first response.
+  private turnIds = new Set<string>();
+  private turnSettled: SessionTokenUsage = { ...ZERO_USAGE };
+  private turnPending = false;
   private data: TranscriptData = { ...emptyTranscript(), compactionCount: 0 };
 
   line(raw: string): void {
@@ -165,6 +180,7 @@ class Parser {
     } else {
       this.lastIdlessUsage = undefined;
     }
+    if (isPrompt(entry)) this.turnPending = true;
     if (entry.type === 'user' && typeof entry.message?.content === 'string') {
       const effort = EFFORT_COMMAND.exec(entry.message.content);
       if (effort) this.data.ultracodeActive = effort[1].toLowerCase() === 'ultracode';
@@ -226,6 +242,11 @@ class Parser {
       cacheCreationTokens: count(raw.cache_creation_input_tokens),
       cacheReadTokens: count(raw.cache_read_input_tokens),
     };
+    if (this.turnPending) {
+      this.turnPending = false;
+      this.turnIds.clear();
+      this.turnSettled = { ...ZERO_USAGE };
+    }
     // A main-conversation request always sends some context, so zero is a placeholder: gateways that
     // write one record per content block give thinking blocks all-zero usage. Keep the last real size.
     const contextTokens = usage.inputTokens + usage.cacheCreationTokens + usage.cacheReadTokens;
@@ -238,16 +259,21 @@ class Parser {
       this.lastIdlessUsage = undefined;
       const previous = this.usageById.get(id);
       this.usageById.set(id, previous ? maxUsage(previous, usage) : usage);
+      this.turnIds.add(id);
       if (this.usageById.size > MESSAGE_IDS_MAX) {
         const [oldestId, oldest] = this.usageById.entries().next().value as [string, SessionTokenUsage];
         this.usageById.delete(oldestId);
         addUsage(this.settled, oldest);
+        if (this.turnIds.delete(oldestId)) addUsage(this.turnSettled, oldest);
       }
       return;
     }
     // Without an id, only an identical record right after the previous one is a duplicate.
     const fingerprint = JSON.stringify(usage);
-    if (fingerprint !== this.lastIdlessUsage) addUsage(this.settled, usage);
+    if (fingerprint !== this.lastIdlessUsage) {
+      addUsage(this.settled, usage);
+      addUsage(this.turnSettled, usage);
+    }
     this.lastIdlessUsage = fingerprint;
   }
 
@@ -389,6 +415,9 @@ class Parser {
       usageById: [...this.usageById],
       settled: this.settled,
       lastIdlessUsage: this.lastIdlessUsage,
+      turnIds: [...this.turnIds],
+      turnSettled: this.turnSettled,
+      turnPending: this.turnPending,
       data: this.data,
     };
   }
@@ -410,6 +439,9 @@ class Parser {
     parser.usageById = new Map(s.usageById);
     parser.settled = s.settled;
     parser.lastIdlessUsage = s.lastIdlessUsage;
+    parser.turnIds = new Set(s.turnIds);
+    parser.turnSettled = s.turnSettled;
+    parser.turnPending = s.turnPending;
     parser.data = s.data;
     return parser;
   }
@@ -424,6 +456,11 @@ class Parser {
     }
     const sessionTokens = { ...this.settled };
     for (const usage of this.usageById.values()) addUsage(sessionTokens, usage);
+    const lastTurnTokens = { ...this.turnSettled };
+    for (const id of this.turnIds) {
+      const usage = this.usageById.get(id);
+      if (usage) addUsage(lastTurnTokens, usage);
+    }
     return {
       ...this.data,
       tools: [...this.tools.values()].slice(-TOOLS_KEPT),
@@ -433,6 +470,7 @@ class Parser {
       mcpErrors: [...this.mcpErrors],
       todos: this.todos,
       sessionTokens,
+      lastTurnTokens,
     };
   }
 }

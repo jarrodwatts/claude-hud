@@ -164,6 +164,8 @@ export interface TranscriptData {
   // last-response element.
   lastAssistantResponseAt?: Date;
   sessionTokens?: SessionTokenUsage;
+  // Usage of the latest turn: every response since the last prompt.
+  lastTurnTokens?: SessionTokenUsage;
   // Number of compact_boundary entries (manual /compact or auto compaction)
   // with a valid timestamp seen in the transcript.
   compactionCount?: number;
