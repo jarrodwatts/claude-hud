@@ -61,6 +61,8 @@ export const DESCRIPTIONS: Record<string, string> = {
   "display.hourCycle": "Hour cycle for wall-clock reset times (`absolute`/`both`/`elapsedAndAbsolute` modes). `auto` defers to the system locale; `h23` forces 24-hour time (`14:30`) regardless of locale",
   "display.showClockSeconds": "Show seconds in wall-clock reset times, e.g. `at 14:30:07`",
   "display.usageThreshold": "Hide the usage display until either window reaches this percentage (0 = always show)",
+  "display.usageWarningThreshold": "Usage percentage at which usage bars and percentages turn the usage warning colour (default 75). Pace can still raise the colour. A critical threshold at or below this leaves no warning band",
+  "display.usageCriticalThreshold": "Usage percentage at which usage bars and percentages turn the critical colour (default 90). Pace can still raise the colour",
   "display.sevenDayThreshold": "Show 7-day usage when >= threshold (0 = always)",
   "display.externalUsagePath": "Optional absolute path to a local usage snapshot file. A leading `~` and `${VAR}` are expanded. Relative paths are ignored. When stdin `rate_limits` are present, `balance_label` is appended and `model_scoped` windows fill in when stdin lacks them; when stdin windows are missing, valid usage windows can be used as a fallback",
   "display.externalUsageWritePath": "Optional absolute `.json` path in an existing directory. A leading `~` and `${VAR}` are expanded. When stdin `rate_limits` exists, ClaudeHUD writes a private snapshot for other local tools. Relative paths, non-json files, and missing parent directories are ignored",

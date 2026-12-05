@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `display.usageWarningThreshold` (default 75) and `display.usageCriticalThreshold` (default 90) set the percentages at which usage bars and percentages turn the warning and critical colours, like the context thresholds. Set them to 70 and 85 to go amber and red sooner. Pace still raises the colour. Defaults are unchanged.
+
 ## [0.20.0] - 2026-12-05
 
 ### Changed
