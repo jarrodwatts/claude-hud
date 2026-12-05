@@ -40,7 +40,7 @@
 
 ### default/weeklyHigh
 \e[0m\e[36m[Opus 5.5]\e[0m │ \e]8;;file://<BASE>/home/dev/my-project\e\\e[33mmy-project\e[0m\e]8;;\e\
-\e[0m\e[2mContext\e[0m \e[32m█████\e[2m░░░░░\e[0m \e[32m45%\e[0m │ \e[2mUsage\e[0m \e[94m███\e[2m░░░░░░░\e[0m \e[94m25%\e[0m (resets in 1h 30m) | \e[2mWeekly\e[0m \e[95m█████████\e[2m░\e[0m \e[95m85%\e[0m (resets in 1d)
+\e[0m\e[2mContext\e[0m \e[32m█████\e[2m░░░░░\e[0m \e[32m45%\e[0m │ \e[2mUsage\e[0m \e[2m5h\e[0m \e[94m███\e[2m░░░░░░░\e[0m \e[94m25%\e[0m (resets in 1h 30m) | \e[2mWeekly\e[0m \e[95m█████████\e[2m░\e[0m \e[95m85%\e[0m (resets in 1d)
 
 ### default/spendLimit
 \e[0m\e[36m[Opus 5.5]\e[0m │ \e]8;;file://<BASE>/home/dev/my-project\e\\e[33mmy-project\e[0m\e]8;;\e\
@@ -158,7 +158,7 @@
 
 ### option/sevenDayThreshold=0
 \e[0m\e[36m[Opus 5.5]\e[0m │ \e]8;;file://<BASE>/home/dev/my-project\e\\e[33mmy-project\e[0m\e]8;;\e\
-\e[0m\e[2mContext\e[0m \e[32m█████\e[2m░░░░░\e[0m \e[32m45%\e[0m │ \e[2mUsage\e[0m \e[94m███\e[2m░░░░░░░\e[0m \e[94m25%\e[0m (resets in 1h 30m) | \e[2mWeekly\e[0m \e[94m████\e[2m░░░░░░\e[0m \e[94m41%\e[0m (resets in 3d 1h)
+\e[0m\e[2mContext\e[0m \e[32m█████\e[2m░░░░░\e[0m \e[32m45%\e[0m │ \e[2mUsage\e[0m \e[2m5h\e[0m \e[94m███\e[2m░░░░░░░\e[0m \e[94m25%\e[0m (resets in 1h 30m) | \e[2mWeekly\e[0m \e[94m████\e[2m░░░░░░\e[0m \e[94m41%\e[0m (resets in 3d 1h)
 
 ### option/showUsage=false
 \e[0m\e[36m[Opus 5.5]\e[0m │ \e]8;;file://<BASE>/home/dev/my-project\e\\e[33mmy-project\e[0m\e]8;;\e\
