@@ -191,6 +191,8 @@ export interface HudConfig {
     contextWarningThreshold: number;
     contextCriticalThreshold: number;
     usageThreshold: number;
+    usageWarningThreshold: number;
+    usageCriticalThreshold: number;
     sevenDayThreshold: number;
     environmentThreshold: number;
     externalUsagePath: string;
@@ -293,6 +295,8 @@ export const DEFAULT_CONFIG: HudConfig = {
     contextWarningThreshold: 70,
     contextCriticalThreshold: 85,
     usageThreshold: 0,
+    usageWarningThreshold: 75,
+    usageCriticalThreshold: 90,
     sevenDayThreshold: 80,
     environmentThreshold: 0,
     externalUsagePath: '',
@@ -435,6 +439,8 @@ const RULES: Record<string, Rule> = {
   'display.contextWarningThreshold': clamp(0, 100),
   'display.contextCriticalThreshold': clamp(0, 100),
   'display.usageThreshold': clamp(0, 100),
+  'display.usageWarningThreshold': clamp(0, 100),
+  'display.usageCriticalThreshold': clamp(0, 100),
   'display.sevenDayThreshold': clamp(0, 100),
   'display.environmentThreshold': clamp(0, 100),
   'display.externalUsagePath': usagePath,

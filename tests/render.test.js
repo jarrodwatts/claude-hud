@@ -16,6 +16,7 @@ const HOUR = 60 * MINUTE;
 const RED = '\x1b[31m';
 const YELLOW = '\x1b[33m';
 const BRIGHT_MAGENTA = '\x1b[95m';
+const BRIGHT_BLUE = '\x1b[94m';
 
 const plain = (s) => s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '');
 const ago = (ms) => new Date(NOW - ms);
@@ -107,6 +108,49 @@ test('below usageThreshold only a balance remains', () => {
   assert.equal(lines(ctx({ usageData: usage({ balanceLabel: '¥6.35' }), config }))[1], 'Context █████░░░░░ 45% │ Usage ¥6.35');
   assert.equal(lines(ctx({ usageData: usage({ balanceLabel: '¥6.35' }), config: compact(config) }))[0], '[Opus] █████░░░░░ 45% | my-project | ¥6.35');
   assert.equal(lines(ctx({ usageData: usage(), config: { display: { showUsage: false } } }))[1], 'Context █████░░░░░ 45%');
+});
+
+const usageColour = (percent, display = {}, extra = {}) => {
+  const data = usage({ fiveHour: percent, sevenDay: null });
+  return raw(ctx({ usageData: data, config: { display }, ...extra })).join('\n');
+};
+
+test('usage bands default to amber at 75 and red at 90', () => {
+  assert.ok(usageColour(74).includes(`${BRIGHT_BLUE}74%`));
+  assert.ok(usageColour(75).includes(`${BRIGHT_MAGENTA}75%`));
+  assert.ok(usageColour(89).includes(`${BRIGHT_MAGENTA}89%`));
+  assert.ok(usageColour(90).includes(`${RED}90%`));
+});
+
+test('usageWarningThreshold and usageCriticalThreshold move the usage bands', () => {
+  const display = { usageWarningThreshold: 70, usageCriticalThreshold: 85 };
+  assert.ok(usageColour(69, display).includes(`${BRIGHT_BLUE}69%`));
+  assert.ok(usageColour(70, display).includes(`${BRIGHT_MAGENTA}70%`));
+  assert.ok(usageColour(84, display).includes(`${BRIGHT_MAGENTA}84%`));
+  assert.ok(usageColour(85, display).includes(`${RED}85%`));
+  assert.ok(usageColour(80, display).includes(`${BRIGHT_MAGENTA}\u2588`), 'the bar follows the same bands');
+  assert.ok(usageColour(85, { ...display, usageCompact: true }).includes(`${RED}85%`));
+});
+
+test('a usage warning threshold at or above the critical one leaves no warning band', () => {
+  const display = { usageWarningThreshold: 90, usageCriticalThreshold: 80 };
+  assert.ok(usageColour(79, display).includes(`${BRIGHT_BLUE}79%`));
+  assert.ok(usageColour(80, display).includes(`${RED}80%`));
+  assert.ok(usageColour(95, display).includes(`${RED}95%`));
+});
+
+test('usage pace still raises the colour over custom usage thresholds', () => {
+  const data = usage({ fiveHour: 70, fiveHourResetAt: from(2.5 * HOUR), sevenDay: null });
+  const config = { display: { usagePace: true, usageWarningThreshold: 95, usageCriticalThreshold: 99 } };
+  assert.ok(raw(ctx({ usageData: data, config })).join('\n').includes(`${RED}70%`), 'projected over 100% stays red');
+});
+
+test('the memory line keeps its fixed bands under custom usage thresholds', () => {
+  const memory = { usedBytes: 8e9, totalBytes: 10e9, usedPercent: 80 };
+  const base = { lineLayout: 'expanded', display: { showMemoryUsage: true, showUsage: false } };
+  assert.ok(raw(ctx({ memoryUsage: memory, config: base })).join('\n').includes(`${BRIGHT_MAGENTA}80%`));
+  const custom = { ...base, display: { ...base.display, usageWarningThreshold: 85, usageCriticalThreshold: 95 } };
+  assert.ok(raw(ctx({ memoryUsage: memory, config: custom })).join('\n').includes(`${BRIGHT_MAGENTA}80%`));
 });
 
 test('weekly-only usage keeps its label in both layouts', () => {

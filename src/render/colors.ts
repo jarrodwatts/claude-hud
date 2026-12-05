@@ -130,6 +130,18 @@ export function getContextColor(
   return resolveAnsi(colors?.context, GREEN);
 }
 
+export interface QuotaThresholds {
+  warning?: number;
+  critical?: number;
+}
+
+/** The usage band thresholds from `display`; a critical at or below the warning leaves no warning band. */
+export function quotaThresholds(
+  display?: { usageWarningThreshold?: number; usageCriticalThreshold?: number },
+): QuotaThresholds {
+  return { warning: display?.usageWarningThreshold, critical: display?.usageCriticalThreshold };
+}
+
 /**
  * Usage-window colour: the more severe of the used-percentage band and the
  * consumption pace (when pace is given).
@@ -138,9 +150,12 @@ export function getQuotaColor(
   percent: number,
   colors?: Partial<HudColorOverrides>,
   pace: UsagePace | null = null,
+  thresholds?: QuotaThresholds,
 ): string {
-  if (percent >= 90 || pace === 'critical') return resolveAnsi(colors?.critical, RED);
-  if (percent >= 75 || pace === 'warning') return resolveAnsi(colors?.usageWarning, BRIGHT_MAGENTA);
+  const criticalAt = thresholds?.critical ?? 90;
+  const warningAt = thresholds?.warning ?? 75;
+  if (percent >= criticalAt || pace === 'critical') return resolveAnsi(colors?.critical, RED);
+  if (percent >= warningAt || pace === 'warning') return resolveAnsi(colors?.usageWarning, BRIGHT_MAGENTA);
   return resolveAnsi(colors?.usage, BRIGHT_BLUE);
 }
 
@@ -153,11 +168,12 @@ export function formatQuotaPercent(
   colors?: Partial<HudColorOverrides>,
   mode: UsageValueMode = 'percent',
   pace: UsagePace | null = null,
+  thresholds?: QuotaThresholds,
 ): string {
   if (percent === null) {
     return label('--', colors);
   }
-  const color = getQuotaColor(percent, colors, pace);
+  const color = getQuotaColor(percent, colors, pace, thresholds);
   const displayPercent = mode === 'remaining' ? Math.max(0, 100 - percent) : percent;
   // The marker takes the pace's own colour, which the percent band may outrank.
   const marker = isPaceAlert(pace) ? ` ${colorize('▲', getQuotaColor(0, colors, pace))}` : '';
@@ -169,12 +185,13 @@ export function quotaBar(
   width: number = 10,
   colors?: Partial<HudColorOverrides>,
   pace: UsagePace | null = null,
+  thresholds?: QuotaThresholds,
 ): string {
   const safeWidth = Number.isFinite(width) ? Math.max(0, Math.round(width)) : 0;
   const safePercent = Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 0;
   const filled = Math.round((safePercent / 100) * safeWidth);
   const empty = safeWidth - filled;
-  const color = getQuotaColor(safePercent, colors, pace);
+  const color = getQuotaColor(safePercent, colors, pace, thresholds);
   const filledChar = colors?.barFilled ?? '█';
   const emptyChar = colors?.barEmpty ?? '░';
   return `${color}${filledChar.repeat(filled)}${DIM}${emptyChar.repeat(empty)}${RESET}`;
