@@ -67,7 +67,7 @@ test('scoped usage windows follow 5h and weekly, with the window length in compa
   const data = usage({ sevenDay: 85, scopedWindows: [fable()] });
   assert.equal(
     lines(ctx({ usageData: data }))[1],
-    'Context █████░░░░░ 45% │ Usage ███░░░░░░░ 25% (resets in 1h 30m) | Weekly █████████░ 85% (resets in 2d 2h) | Fable ██████░░░░ 60% (resets in 1d 6h)',
+    'Context █████░░░░░ 45% │ Usage 5h ███░░░░░░░ 25% (resets in 1h 30m) | Weekly █████████░ 85% (resets in 2d 2h) | Fable ██████░░░░ 60% (resets in 1d 6h)',
   );
   assert.equal(
     lines(ctx({ usageData: data, config: compact() }))[0],

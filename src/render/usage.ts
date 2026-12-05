@@ -111,6 +111,9 @@ export function usageParts(f: Frame, layout: Layout, align: LabelAlign = {}): st
     resetAt: usage.fiveHourResetAt,
     windowMs: FIVE_HOUR_WINDOW_MS,
     pace: paces.fiveHour,
+    // Name the 5h bar when another window sits beside it. Compact already names it after the
+    // reset time, and stacked rows keep their labels aligned.
+    forceLabel: !compact && !align.align && (paces.showSevenDay || scoped.length > 0),
   }, align);
   const sevenDay = (): string => formatWindow(f, layout, {
     label: display?.usageCompact ? '7d' : t('label.weekly'),
