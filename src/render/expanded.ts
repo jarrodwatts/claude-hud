@@ -55,7 +55,7 @@ function elementLine(f: Frame, element: HudElement, align: LabelAlign = {}): str
     case 'memory': return memoryLine(f, align);
     case 'environment': return environmentLine(f);
     case 'sessionTime': return sessionTimeLine(f);
-    case 'sessionTokens': return f.config?.display?.showSessionTokens ? sessionTokensSummary(f, t('label.tokens')) : null;
+    case 'sessionTokens': return sessionTokensSummary(f, t('label.tokens'));
     case 'cost': return costPart(f);
     case 'compactions': return compactionsPart(f);
     default: return activityLine(f, element);

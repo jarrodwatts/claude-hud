@@ -14,6 +14,7 @@ export const zhHant: Messages = {
   "label.today": "今日",
   "label.week": "本週",
   "label.tokens": "Token",
+  "label.lastTurn": "上一輪",
   "label.sessionStarted": "開始",
   "label.lastReply": "上次回覆",
   "label.advisor": "顧問",

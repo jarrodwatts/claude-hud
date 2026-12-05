@@ -486,6 +486,20 @@ test('the session token summary keeps its last line until elementOrder places it
   assert.deepEqual(lines(ctx({ transcript, config: { ...placed, display: {} } })).length, 1, 'placed but turned off draws nothing');
 });
 
+test('the last turn tokens show beside the session summary or on their own', () => {
+  const transcript = {
+    sessionTokens: { inputTokens: 12345, outputTokens: 6789, cacheCreationTokens: 0, cacheReadTokens: 4321 },
+    lastTurnTokens: { inputTokens: 2, outputTokens: 4, cacheCreationTokens: 1663, cacheReadTokens: 49508 },
+  };
+  const both = { display: { showSessionTokens: true, showLastTurnTokens: true } };
+  assert.equal(lines(ctx({ transcript, config: both })).at(-1), 'Tokens 23k (in: 12k, out: 7k, cache: 4k) │ Last turn 51k');
+  assert.match(lines(ctx({ transcript, config: compact(both) }))[0], /\| tok: 23k \(in: 12k, out: 7k, cache: 4k\) │ Last turn 51k$/);
+  assert.equal(lines(ctx({ transcript, config: { display: { showLastTurnTokens: true } } })).at(-1), 'Last turn 51k');
+  assert.equal(lines(ctx({ transcript, config: { display: {} } })).length, 2, 'off by default');
+  const empty = { ...transcript, lastTurnTokens: { inputTokens: 0, outputTokens: 0, cacheCreationTokens: 0, cacheReadTokens: 0 } };
+  assert.equal(lines(ctx({ transcript: empty, config: { display: { showLastTurnTokens: true } } })).length, 2, 'hidden before the first response');
+});
+
 test('the compactions count keeps its last line until elementOrder places it', () => {
   const transcript = { compactionCount: 2 };
   const show = { showCompactions: true };

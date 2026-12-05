@@ -14,6 +14,7 @@ export const zhHans: Messages = {
   "label.today": "今日",
   "label.week": "本周",
   "label.tokens": "词元",
+  "label.lastTurn": "上一轮",
   "label.sessionStarted": "开始",
   "label.lastReply": "上次回复",
   "label.advisor": "顾问",

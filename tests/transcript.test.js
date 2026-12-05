@@ -162,6 +162,33 @@ test('session tokens dedupe idless records only when adjacent and bound retained
   assert.equal(bounded.sessionTokens?.inputTokens, 4098, 'an evicted id that reappears counts again');
 });
 
+test('last turn tokens count every response since the latest prompt', async () => {
+  const prompt = (content) => ({ type: 'user', message: { role: 'user', content } });
+  const r = await parse([
+    prompt('first'),
+    assistant({}, { id: 'a', usage: usage(100, 10) }),
+    prompt('second'),
+    assistant({}, { id: 'b', usage: usage(5, 1, 20, 300) }),
+    toolResult('t1'),
+    assistant({ isSidechain: true }, { id: 'sub', usage: usage(7, 3) }),
+    { type: 'user', isMeta: true, message: { content: 'caveat' } },
+    { type: 'user', isCompactSummary: true, message: { content: 'This session is being continued' } },
+    { type: 'user', origin: { kind: 'task-notification' }, message: { content: '<task-notification>' } },
+    assistant({}, { id: 'c', usage: usage(2, 4) }),
+    assistant({}, { id: 'b', usage: usage(5, 2, 20, 300) }),
+    assistant({}, { usage: usage(1) }),
+  ]);
+  assert.deepEqual(r.lastTurnTokens, tokens(15, 9, 20, 300), 'tool results, sidechains, meta lines, compactions and task notices stay in the turn; duplicates count once');
+  assert.deepEqual(r.sessionTokens, tokens(115, 19, 20, 300));
+
+  const waiting = await parse([prompt('first'), assistant({}, { id: 'a', usage: usage(100, 10) }), prompt([{ type: 'text', text: 'next' }])]);
+  assert.deepEqual(waiting.lastTurnTokens, tokens(100, 10, 0, 0), 'a new prompt keeps the previous turn until its first response');
+
+  const ids = Array.from({ length: 4097 }, (_, i) => assistant({}, { id: `m${i}`, usage: usage(1) }));
+  const bounded = await parse([prompt('go'), ...ids]);
+  assert.equal(bounded.lastTurnTokens?.inputTokens, 4097, 'evicted ids still count toward the turn');
+});
+
 test('contextTokens tracks the main conversation and compactions', async () => {
   const at = (s) => `2026-10-01T00:00:0${s}.000Z`;
   const r = await parse([
