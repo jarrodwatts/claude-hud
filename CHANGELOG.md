@@ -4,6 +4,8 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-05
+
 ### Changed
 - In bar mode, the 5-hour usage bar is now labeled `5h` when the Weekly or a model window is shown beside it: `Usage 5h ██░░ 6% … | Weekly ███░ 33% …`. With only the 5-hour bar, the line is unchanged. Compact layout and stacked bar rows are unchanged (#897).
 
