@@ -262,21 +262,21 @@ test('the advisor shows a readable model name or the override, capped', () => {
 test('projectLineOrder moves keyed parts and keeps unlisted ones after them', () => {
   const config = { projectLineOrder: ['duration', 'project'], display: { showDuration: true, showSessionName: true, customLine: 'hi', customLinePosition: 'first' } };
   const stdin = { session_name: 'auth-fix', cost: { total_duration_ms: 5 * MINUTE } };
-  assert.equal(lines(ctx({ stdin, config }))[0], 'hi │ ⏱️  5m │ my-project │ [Opus] │ auth-fix');
+  assert.equal(lines(ctx({ stdin, config }))[0], 'hi │ ⏱ 5m │ my-project │ [Opus] │ auth-fix');
 });
 
 test('projectLineOrder keeps listed parts together around unkeyed ones (#877)', () => {
   const config = compact({ projectLineOrder: ['model', 'duration', 'project'], display: { showDuration: true, showConfigCounts: true } });
   const stdin = { cost: { total_duration_ms: 5 * MINUTE } };
   const line = lines(ctx({ stdin, config, claudeMdCount: 1 }))[0];
-  assert.ok(line.includes('⏱️  5m | my-project'), line);
+  assert.ok(line.includes('⏱ 5m | my-project'), line);
 });
 
 test('projectLineOrder can move the compactions count in the compact layout (#885)', () => {
   const config = compact({ projectLineOrder: ['model', 'compactions'], display: { showCompactions: true, showDuration: true } });
   const stdin = { cost: { total_duration_ms: 5 * MINUTE } };
   const line = lines(ctx({ stdin, config, transcript: { compactionCount: 2 } }))[0];
-  assert.equal(line, '[Opus] █████░░░░░ 45% | Compactions: 2 | my-project | ⏱️  5m');
+  assert.equal(line, '[Opus] █████░░░░░ 45% | Compactions: 2 | my-project | ⏱ 5m');
 });
 
 const gitStatus = { branch: 'main', isDirty: true, ahead: 3, behind: 1, lineDiff: { added: 12, deleted: 4 }, fileStats: { modified: 2, added: 1, deleted: 1, untracked: 3, trackedFiles: [] } };
