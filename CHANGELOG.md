@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `display.promptCacheFormat: "relative"` shows the prompt cache's time left instead of its expiry clock time, e.g. `Cache ⏱ 4m`, or `Cache ⏱ 35s` in the last minute. The warning colour and `expired` are unchanged. Pair it with `statusLine.refreshInterval` so it keeps ticking between turns. The default stays `absolute` (#915).
+
 ## [0.21.0] - 2026-12-05
 
 ### Added

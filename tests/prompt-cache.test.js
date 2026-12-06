@@ -35,6 +35,15 @@ test('the prompt cache line shows the expiry time and warns near the end of the 
   assert.equal(strip(promptCacheLine(ctx(warm(600, '1h'), { showClockSeconds: true }))), `Cache ⏱ until ${clock(600, true)}`);
 });
 
+test('promptCacheFormat relative shows the time left, in seconds in the last minute', () => {
+  const relative = { promptCacheFormat: 'relative' };
+  assert.equal(strip(promptCacheLine(ctx(warm(240), relative))), 'Cache ⏱ 4m');
+  assert.equal(strip(promptCacheLine(ctx(warm(3900, '1h'), relative))), 'Cache ⏱ 1h 5m');
+  assert.equal(strip(promptCacheLine(ctx(warm(35), relative))), 'Cache ⏱ 35s');
+  assert.equal(strip(promptCacheLine(ctx(warm(60), relative))), 'Cache ⏱ 1m');
+  assert.equal(strip(promptCacheLine(ctx(warm(-1), relative))), 'Cache ⏱ expired');
+});
+
 test('the prompt cache line reads expired once cold or past expires_at', () => {
   assert.equal(strip(promptCacheLine(ctx(warm(-1)))), 'Cache ⏱ expired');
   assert.equal(strip(promptCacheLine(ctx({ ...warm(200), warm: false }))), 'Cache ⏱ expired');

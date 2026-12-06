@@ -104,6 +104,7 @@ test('enum options accept only their listed values', () => {
     'display.customLinePosition': ['first', 'last'],
     'display.timeFormat': ['relative', 'absolute', 'both', 'elapsed', 'elapsedAndAbsolute'],
     'display.hourCycle': ['auto', 'h11', 'h12', 'h23', 'h24'],
+    'display.promptCacheFormat': ['absolute', 'relative'],
   };
   for (const [keyPath, allowed] of Object.entries(enums)) {
     for (const value of allowed) assert.equal(getPath(mergeConfig(withPath(keyPath, value)), keyPath), value, keyPath);

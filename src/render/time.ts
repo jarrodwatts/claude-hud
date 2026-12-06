@@ -23,6 +23,11 @@ function formatDuration(ms: number): string {
   return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
 }
 
+/** `4m`, `1h 5m`, or `35s` once under a minute is left. */
+export function formatTimeLeft(ms: number): string {
+  return ms <= 59000 ? `${Math.ceil(ms / 1000)}s` : formatDuration(ms);
+}
+
 /** Wall-clock time such as `at 14:30`, with the date when it isn't today. */
 export function formatAbsoluteTime(
   at: Date,
