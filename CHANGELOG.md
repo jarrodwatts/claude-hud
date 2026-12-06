@@ -4,8 +4,13 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-06
+
 ### Added
 - `display.promptCacheFormat: "relative"` shows the prompt cache's time left instead of its expiry clock time, e.g. `Cache ⏱ 4m`, or `Cache ⏱ 35s` in the last minute. The warning colour and `expired` are unchanged. Pair it with `statusLine.refreshInterval` so it keeps ticking between turns. The default stays `absolute` (#915).
+
+### Changed
+- The session duration now uses the same text-form `⏱` as the cache segment, with one space: `⏱ 17m | Cache ⏱ until 10:53 PM`. It used the emoji-form `⏱️` with two spaces, which some terminals drew wider (#916).
 
 ## [0.21.0] - 2026-12-05
 
