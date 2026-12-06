@@ -48,7 +48,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "display.showWeeklyCost": "Show this week's spend as `Week $123.45`, from the same ledger as `showDailyCost`. By default the week is the 7-day quota window, which only subscribers have; `weeklyCostPeriod` can make it a calendar week instead",
   "display.weeklyCostPeriod": "What `showWeeklyCost` counts. `quota` follows the 7-day quota window and needs subscriber usage data; a weekday from `monday` to `sunday` starts each week at 00:00 local time on that day, so it works with an API key too. The `Weekly` usage bar always follows the quota window",
   "display.showOutputStyle": "Show the current output style as `style: <name>`",
-  "display.showDuration": "Show how long the session has been running, e.g. `⏱️ 5m`",
+  "display.showDuration": "Show how long the session has been running, e.g. `⏱ 5m`",
   "display.showSpeed": "Show the latest response's output speed `out: 42.1 tok/s`",
   "display.showUsage": "Show Claude subscriber usage limits when available",
   "display.usageValue": "Usage display format (`25%` used, or `75%` remaining)",
