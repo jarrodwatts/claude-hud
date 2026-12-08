@@ -81,7 +81,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "display.showSessionName": "Show the session name: the `/rename` name, or the title Claude Code generated",
   "display.showSessionTokens": "Show the session's cumulative token totals, e.g. `Tokens 262k (in: 6k, out: 2k, cache: 254k)`",
   "display.showLastTurnTokens": "Show the tokens used since your last prompt, e.g. `Last turn 48k`. It sits with the `display.showSessionTokens` summary (the `sessionTokens` element) and works with or without it",
-  "display.showAuth": "Show the auth method (subscription plan) of the current login as its own segment at the end of the first line, e.g. `Claude Max 20x`. Derived from the `oauthAccount` block in `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json` when the config directory is overridden); shows `API Key` when there is no OAuth login but `ANTHROPIC_API_KEY` is set",
+  "display.showAuth": "Show the auth method (subscription plan) of the current login as its own segment at the end of the first line, e.g. `Claude Max 20x`. Derived from the `oauthAccount` block in `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json` when the config directory is overridden); shows `API Key` instead whenever `ANTHROPIC_API_KEY` is set, even if an OAuth login is also present",
   "display.showAuthUser": "Show the logged-in account (email local part, falling back to profile display name) next to the auth method",
   "display.authUserFullEmail": "With `showAuthUser`, show the whole email address (e.g. `you@example.com`) instead of the part before `@`. `authUserLength` still applies; set it to `0` to see the address in full",
   "display.authUserLength": "Maximum characters of the account name to display before truncating with `…`. `0` shows the full name",
