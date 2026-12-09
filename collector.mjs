@@ -221,6 +221,32 @@ function readText(file, maxBytes = 1024 * 1024) {
   }
 }
 
+function readCgroupBytes(file) {
+  const value = readText(file)?.text.trim();
+  if (!value || !/^\d+$/.test(value)) return null;
+  const bytes = Number(value);
+  return Number.isSafeInteger(bytes) ? bytes : null;
+}
+
+function readCgroupMemory() {
+  const group = readText('/proc/self/cgroup')?.text.split('\n').find((line) => line.startsWith('0::/'))?.slice(3);
+  // A path above the current cgroup namespace root is outside this mount.
+  if (!group || group.split('/').includes('..')) return null;
+  const root = '/sys/fs/cgroup';
+  let dir = path.posix.resolve(root, `.${group}`);
+  while (true) {
+    const limitBytes = readCgroupBytes(path.posix.join(dir, 'memory.max'));
+    // A zero hard limit cannot produce a usable RAM total; fall back to host accounting.
+    if (limitBytes === 0) return null;
+    if (limitBytes !== null) {
+      const currentBytes = readCgroupBytes(path.posix.join(dir, 'memory.current'));
+      return currentBytes === null ? null : { limitBytes, currentBytes };
+    }
+    if (dir === root) return null;
+    dir = path.posix.dirname(dir);
+  }
+}
+
 /** Writes the usage snapshot logic returned to the user's chosen path, atomically and privately. */
 export function writeUsageSnapshot(target, snapshot, now = Date.now()) {
   if (!target || !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return false;
@@ -593,7 +619,10 @@ export function createProbes({ cwd, argv = process.argv, env = process.env, usag
     },
     // os.freemem() leaves out reclaimable cache, so logic uses the OS's own accounting where it is cheap.
     memory: async () => {
-      if (process.platform === 'linux') return { meminfo: readText('/proc/meminfo')?.text ?? null };
+      if (process.platform === 'linux') {
+        const cgroup = readCgroupMemory();
+        return cgroup ? { cgroup } : { meminfo: readText('/proc/meminfo')?.text ?? null };
+      }
       if (process.platform === 'darwin') return { vmStat: await run('/usr/bin/vm_stat', [], { timeout: 1000 }) };
       return {};
     },

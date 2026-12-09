@@ -94,7 +94,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "display.effortFormat": "How the effort renders when `display.showEffortLevel` is on: symbol and level text (`◑ high`), symbol only (`◑`), or level text only (`high`). Ultracode keeps the full `◕ ultracode(xhigh)` form under `symbol` so the marker is not lost, and levels without a known symbol fall back to the level text",
   "display.showAgentEffort": "With `display.showAgents`, show each subagent's reasoning effort next to its model, e.g. `◐ code-reviewer [haiku-4.5 ◔ medium]`, in `display.effortFormat`. Read from the subagent's own transcript, so it appears once Claude Code has recorded the agent's id (at launch for background agents, at the end otherwise) and its first reply",
   "display.showClaudeCodeVersion": "Show the running Claude Code version, e.g. `CC v2.1.81`",
-  "display.showMemoryUsage": "Show an approximate system RAM usage line in expanded layout",
+  "display.showMemoryUsage": "Show approximate RAM usage in expanded layout. On Linux, use the nearest cgroup v2 memory limit when its usage is available",
   "display.showPromptCache": "Show when the main conversation's prompt cache expires",
   "display.promptCacheFormat": "How the prompt cache expiry is shown: `absolute` clock time (`Cache ⏱ until 14:30`, default) or `relative` time left (`Cache ⏱ 4m`, `35s` in the last minute). `relative` only ticks between turns with `statusLine.refreshInterval` set",
   "display.showCacheHitRate": "Show the session's prompt-cache hit rate as `Cache hit X%`",
