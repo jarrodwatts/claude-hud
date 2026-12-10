@@ -1,4 +1,5 @@
 import * as fs from 'node:fs';
+import type { Login } from './channel.ts';
 import { displayLabel } from './utils/sanitize.ts';
 import { truncateString } from './utils/truncate.ts';
 
@@ -7,7 +8,7 @@ import { truncateString } from './utils/truncate.ts';
  * `oauthAccount` block Claude Code persists in ~/.claude.json, or
  * $CLAUDE_CONFIG_DIR/.claude.json when the config directory is overridden.
  *
- *   method: human-readable auth/plan label (e.g. "Claude Max 20x", "API Key")
+ *   method: human-readable auth/plan label (e.g. "Claude Max 20x", "OAuth", "API Key")
  *   user:   account identifier (email local part, falling back to displayName)
  *   email:  the full email address, for display.authUserFullEmail
  */
@@ -19,11 +20,8 @@ export interface AuthInfo {
 
 const EMPTY_AUTH_INFO: AuthInfo = { method: null, user: null, email: null };
 const API_KEY_AUTH_INFO: AuthInfo = { method: 'API Key', user: null, email: null };
+const OAUTH_AUTH_INFO: AuthInfo = { method: 'OAuth', user: null, email: null };
 const AUTH_VALUE_MAX_LEN = 128;
-
-function hasApiKey(env: NodeJS.ProcessEnv): boolean {
-  return typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.trim().length > 0;
-}
 
 // Values from claude.json are sanitized so they can never smuggle escape sequences into the terminal.
 function readString(obj: Record<string, unknown>, key: string): string | null {
@@ -52,16 +50,12 @@ function extractTierSuffix(rateLimitTier: string): string | null {
 }
 
 /**
- * Derives auth info from the parsed contents of claude.json.
+ * Derives auth info from the parsed contents of claude.json, in Claude Code's own order: the API key,
+ * then CLAUDE_CODE_OAUTH_TOKEN, then the stored login. `subscriber` says stdin carried subscription
+ * rate limits, which an API-key session never has, so it overrules the key.
  * Pure so it can be tested without touching the filesystem.
  */
-export function deriveAuthInfo(claudeJson: unknown, env: NodeJS.ProcessEnv = process.env): AuthInfo {
-  // ANTHROPIC_API_KEY takes precedence at runtime. oauthAccount can remain in
-  // claude.json after a user switches to API-key authentication.
-  if (hasApiKey(env)) {
-    return API_KEY_AUTH_INFO;
-  }
-
+export function deriveAuthInfo(claudeJson: unknown, login: Login, subscriber: boolean): AuthInfo {
   const root = (claudeJson && typeof claudeJson === 'object')
     ? claudeJson as Record<string, unknown>
     : null;
@@ -69,11 +63,20 @@ export function deriveAuthInfo(claudeJson: unknown, env: NodeJS.ProcessEnv = pro
     ? root.oauthAccount as Record<string, unknown>
     : null;
 
+  // oauthAccount can remain in claude.json after a switch to an API key, so an approved key beats it.
+  const onlyKey = login.apiKey === 'unanswered' && !account && !login.oauthToken;
+  if (!subscriber && (login.apiKey === 'approved' || onlyKey)) {
+    return API_KEY_AUTH_INFO;
+  }
+  // The token may belong to another account than the stored login, so name neither.
+  if (login.oauthToken) {
+    return OAUTH_AUTH_INFO;
+  }
   if (!account) {
-    return EMPTY_AUTH_INFO;
+    return subscriber ? OAUTH_AUTH_INFO : EMPTY_AUTH_INFO;
   }
 
-  let method: string | null = null;
+  let method = 'OAuth';
   const orgType = readString(account, 'organizationType');
   if (orgType) {
     method = formatOrgType(orgType);
@@ -90,22 +93,12 @@ export function deriveAuthInfo(claudeJson: unknown, env: NodeJS.ProcessEnv = pro
   return { method, user, email };
 }
 
-/**
- * Cache of the DERIVED fields, keyed on the source file's identity.
- *
- * The identity combines mtime, ctime, size, device, and inode so a replacement
- * or rapid rewrite cannot reuse a stale entry based on one timestamp alone.
- */
-export function readAuthInfo(claudeJson: string): AuthInfo {
-  // An API key wins over whatever OAuth profile claude.json still holds.
-  if (hasApiKey(process.env)) {
-    return API_KEY_AUTH_INFO;
-  }
+export function readAuthInfo(claudeJson: string, login: Login, subscriber: boolean): AuthInfo {
+  let root: unknown = null;
   try {
-    return deriveAuthInfo(JSON.parse(fs.readFileSync(claudeJson, 'utf8')));
-  } catch {
-    return EMPTY_AUTH_INFO;
-  }
+    root = JSON.parse(fs.readFileSync(claudeJson, 'utf8'));
+  } catch { /* no readable claude.json, so no stored login */ }
+  return deriveAuthInfo(root, login, subscriber);
 }
 
 export function truncateUser(user: string, maxLength: number): string {
@@ -135,6 +128,8 @@ export function formatAuthSegment(
   const user = display?.authUserFullEmail && info.email ? info.email : info.user;
   if (display?.showAuthUser && user) {
     parts.push(truncateUser(user, display?.authUserLength ?? 8));
+  } else if (display?.showAuthUser && parts.length === 0 && info.method) {
+    parts.push(info.method);
   }
 
   return parts.length > 0 ? parts.join(' · ') : null;

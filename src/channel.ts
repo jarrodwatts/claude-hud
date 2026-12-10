@@ -3,7 +3,7 @@ import type { StdinData } from './types.ts';
 
 // Logic runs caged and talks to hud.mjs over raw descriptors, one JSON message per line:
 //
-//   hud ─▶ logic   {stdin, now, paths, command?}   once, first
+//   hud ─▶ logic   {stdin, now, paths, login, command?}   once, first
 //   logic ─▶ hud   {id, ask: ['git.status', …]}    any number; names from createProbes in collector.mjs
 //   hud ─▶ logic   {id, answers: {…}}              the probes' answers: a case's `facts` are these, recorded
 //   logic ─▶ hud   {lines, snapshot?, config?, failed?}   last
@@ -31,11 +31,20 @@ export interface Paths {
   subagents: string | null;
 }
 
+/** What loginFacts in collector.mjs learned from the environment. */
+export interface Login {
+  /** The user's answer to Claude Code's "use this API key?" prompt, or null when no key is set. */
+  apiKey: 'approved' | 'rejected' | 'unanswered' | null;
+  /** CLAUDE_CODE_OAUTH_TOKEN is set. */
+  oauthToken: boolean;
+}
+
 export interface Input {
   stdin: StdinData | null;
   /** The render's one clock reading, taken by hud.mjs so a replayed input renders the same. */
   now: number;
   paths: Paths;
+  login: Login;
   /** A `hud <name> …` subcommand instead of a render, with the facts hud.mjs gathered for it. */
   command?: { name: string; args: string[]; facts: Facts };
 }

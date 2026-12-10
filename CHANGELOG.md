@@ -4,6 +4,12 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- With `display.showAuthUser` on and `display.showAuth` off, a login with no known account now shows `OAuth` or `API Key` instead of nothing.
+
+### Fixed
+- `display.showAuth` no longer shows `API Key` on a subscription login just because `ANTHROPIC_API_KEY` is set. It now follows your answer to Claude Code's prompt for that key, and shows `OAuth` for an OAuth login whose plan is unknown.
+
 ## [0.22.0] - 2026-12-06
 
 ### Added

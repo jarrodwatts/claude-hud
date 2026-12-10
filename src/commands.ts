@@ -205,7 +205,7 @@ async function preview(input: Input, facts: Facts, loaded: LoadedConfig, render:
   for (const [key, value] of assignments) setPath(base, key, value);
   const config = mergeConfig(mergeOverrides(base, loaded.override) as Partial<HudConfig>);
   const stdin = mergeDeep(last ? facts.heartbeat!.stdin : SAMPLE, state) as StdinData;
-  const output = await render(stdin, config, { ask: last ? ask : noFacts, files: last, paths: input.paths, dataDir: scratchDir(input.paths.data), now: input.now, columns: width });
+  const output = await render(stdin, config, { ask: last ? ask : noFacts, files: last, paths: input.paths, login: input.login, dataDir: scratchDir(input.paths.data), now: input.now, columns: width });
   return { lines: [`Preview at ${width} columns, ${last ? "replaying the last real render" : "with a sample session"}:`, ...output.lines.map(stripAnsi)] };
 }
 
@@ -288,7 +288,7 @@ async function report(input: Input, facts: Facts, loaded: LoadedConfig, render: 
   };
   // What the maintainer will see from this case: the scrubbed input alone, no files or programs.
   const actual = await render(stdin, mergeConfig(config as Partial<HudConfig>), {
-    ask: noFacts, files: false, paths: input.paths, dataDir: scratchDir(input.paths.data), now: beat.at, columns,
+    ask: noFacts, files: false, paths: input.paths, login: input.login, dataDir: scratchDir(input.paths.data), now: beat.at, columns,
   });
   return { lines: json({ case: testCase, actual: actual.lines.map(stripAnsi) }) };
 }

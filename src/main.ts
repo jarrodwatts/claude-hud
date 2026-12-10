@@ -1,4 +1,4 @@
-import { ask, finish, open, type Ask, type Output, type Paths, type Probe } from "./channel.ts";
+import { ask, finish, open, type Ask, type Login, type Output, type Paths, type Probe } from "./channel.ts";
 import { getUsageFromStdin, isContextUnreported } from "./stdin.ts";
 import { addSubagentEfforts, parseTranscript } from "./transcript.ts";
 import { renderLines } from "./render/index.ts";
@@ -57,13 +57,14 @@ export interface Sources {
   files: boolean;
   /** What logic may read, from collector.mjs. */
   paths: Paths;
+  login: Login;
   /** Where this render keeps state: paths.data, or a scratch dir for a preview. */
   dataDir: string;
   now: number;
   columns: number | null;
 }
 
-export async function renderStdin(stdin: StdinData, config: HudConfig, { ask, files, paths, dataDir, now, columns }: Sources): Promise<Output> {
+export async function renderStdin(stdin: StdinData, config: HudConfig, { ask, files, paths, login, dataDir, now, columns }: Sources): Promise<Output> {
   // Labels follow the config being rendered, which for a preview isn't the saved one.
   setLanguage(config.language);
   const display = config.display;
@@ -100,7 +101,7 @@ export async function renderStdin(stdin: StdinData, config: HudConfig, { ask, fi
     memoryUsage: "memory" in answers ? getMemoryUsage(readMemory(answers.memory as MemoryFacts)) : null,
     config,
     extraLabel: extraCmdLabel(answers.extra),
-    authInfo: files && (display.showAuth || display.showAuthUser) ? readAuthInfo(paths.claudeJson) : null,
+    authInfo: files && (display.showAuth || display.showAuthUser) ? readAuthInfo(paths.claudeJson, login, stdinUsage !== null) : null,
   }, columns, now);
   const snapshot = externalUsageSnapshot(answers["usage.target"] as UsageTarget, stdinUsage, now);
   return snapshot ? { lines, snapshot } : { lines };
@@ -128,14 +129,14 @@ export async function main(): Promise<void> {
       finish(await runCommand(input, loaded, renderStdin, ask));
       return;
     }
-    const { stdin, paths, now } = input;
+    const { stdin, paths, login, now } = input;
     if (!stdin) {
       // Setup runs the command without input to check that it starts.
       finish({ lines: [t("init.initializing"), ...(process.platform === "darwin" ? [t("init.macosNote")] : [])] });
       return;
     }
     const columns = getTerminalWidth();
-    const output = await renderStdin(stdin, loaded.config, { ask, files: true, paths, dataDir: paths.data, now, columns });
+    const output = await renderStdin(stdin, loaded.config, { ask, files: true, paths, login, dataDir: paths.data, now, columns });
     finish({ ...output, lines: [...output.lines, ...problemLine(loaded.problems, columns)] });
   } catch (error) {
     finish({ lines: [`[claude-hud] Error: ${error instanceof Error ? error.message : "Unknown error"}. Type /hud to fix it.`], failed: true });
