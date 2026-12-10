@@ -66,7 +66,7 @@ try {
       PATH: '/usr/bin', HOME: '/home/u', TZ: 'UTC', CLAUDE_CONFIG_DIR: '/c', ANTHROPIC_API_KEY: 'sk-ant-fake',
       CLAUDE_CODE_OAUTH_TOKEN: 'fake', GITHUB_TOKEN: 'fake', AWS_SECRET_ACCESS_KEY: 'fake', NODE_OPTIONS: '--require /x.js',
       ANTHROPIC_BASE_URL: 'https://user:pass@api.minimax.io/anthropic?key=fake',
-    }), { PATH: '', HOME: '/home/u', TZ: 'UTC', CLAUDE_CONFIG_DIR: '/c', ANTHROPIC_API_KEY: 'set', ANTHROPIC_BASE_URL: 'https://api.minimax.io/anthropic' });
+    }), { PATH: '', HOME: '/home/u', TZ: 'UTC', CLAUDE_CONFIG_DIR: '/c', ANTHROPIC_BASE_URL: 'https://api.minimax.io/anthropic' });
   });
 
   await check('the cage grants reads and one write folder, and never child processes, workers, addons, WASI or the network', () => {

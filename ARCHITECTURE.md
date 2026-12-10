@@ -39,7 +39,7 @@ Claude Code ─stdin─▶ hud.mjs ─▶ collector.mjs: paths (logicPaths), dat
                         │       src/ with types removed by Node's own stripper, read-only to logic
                         └─▶ runCage: node --permission --allow-fs-read=<each path, stripped/> --allow-fs-write=data/
                                      --import=fence.mjs src/main.ts
-                              ─▶ {stdin, now, paths}  ◀─ ask: ["git.status", …] ─▶ answers  ◀─ {lines, snapshot?}
+                              ─▶ {stdin, now, paths, login}  ◀─ ask: ["git.status", …] ─▶ answers  ◀─ {lines, snapshot?}
            terminal ◀─ terminalFilter: colour, and links to file: or the session's own GitHub repo
 ```
 

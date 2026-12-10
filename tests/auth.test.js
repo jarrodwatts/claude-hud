@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { runCage } from '../hud.mjs';
+import { stripAnsi } from '../src/render/ansi.ts';
 import { deriveAuthInfo, readAuthInfo as read, truncateUser, formatAuthSegment } from '../src/auth.ts';
-import { claudePaths } from '../collector.mjs';
+import { claudePaths, loginFacts } from '../collector.mjs';
 
-const readAuthInfo = () => read(claudePaths(process.env).claudeJson);
+const NO_KEY = { apiKey: null, oauthToken: false };
+const readAuthInfo = () => {
+  const paths = claudePaths(process.env);
+  return read(paths.claudeJson, loginFacts(paths, process.env), false);
+};
 
 const MAX_ACCOUNT = {
   oauthAccount: {
@@ -18,7 +24,7 @@ const MAX_ACCOUNT = {
 };
 
 test('deriveAuthInfo formats claude_max with rate-limit tier', () => {
-  const info = deriveAuthInfo(MAX_ACCOUNT, {});
+  const info = deriveAuthInfo(MAX_ACCOUNT, NO_KEY, false);
   assert.equal(info.method, 'Claude Max 20x');
   assert.equal(info.user, 'someone.long');
 });
@@ -30,7 +36,7 @@ test('deriveAuthInfo formats claude_pro without tier', () => {
       organizationType: 'claude_pro',
       organizationRateLimitTier: 'default_claude_pro',
     },
-  }, {});
+  }, NO_KEY, false);
   assert.equal(info.method, 'Claude Pro');
   assert.equal(info.user, 'a');
 });
@@ -41,26 +47,62 @@ test('deriveAuthInfo falls back to displayName without email', () => {
       displayName: 'Some One',
       organizationType: 'claude_enterprise',
     },
-  }, {});
+  }, NO_KEY, false);
   assert.equal(info.method, 'Claude Enterprise');
   assert.equal(info.user, 'Some One');
 });
 
-test('deriveAuthInfo reports API Key when no oauth account but key exported', () => {
-  const info = deriveAuthInfo({}, { ANTHROPIC_API_KEY: 'sk-test' });
-  assert.equal(info.method, 'API Key');
-  assert.equal(info.user, null);
+test('deriveAuthInfo names the login Claude Code is really using', () => {
+  const method = (json, apiKey, oauthToken = false, subscriber = false) =>
+    deriveAuthInfo(json, { apiKey, oauthToken }, subscriber).method;
+  assert.equal(method(MAX_ACCOUNT, 'approved'), 'API Key', 'an approved key beats the stored login');
+  assert.equal(method(MAX_ACCOUNT, 'rejected'), 'Claude Max 20x', 'a declined key is not in use');
+  assert.equal(method(MAX_ACCOUNT, 'unanswered'), 'Claude Max 20x', 'nor is one nobody approved');
+  assert.equal(method(MAX_ACCOUNT, 'approved', false, true), 'Claude Max 20x', 'subscription limits prove the subscription');
+  assert.equal(method({}, 'unanswered'), 'API Key', 'no other login');
+  assert.equal(method({}, 'rejected'), null);
+  assert.equal(method(MAX_ACCOUNT, null, true), 'OAuth', 'the token may be another account');
+  assert.equal(method({}, 'rejected', false, true), 'OAuth');
 });
 
-test('deriveAuthInfo gives API Key precedence over a stale oauth account', () => {
-  const info = deriveAuthInfo(MAX_ACCOUNT, { ANTHROPIC_API_KEY: 'sk-test' });
-  assert.deepEqual(info, { method: 'API Key', user: null, email: null });
+// The whole path, with a real claude.json: hud.mjs compares the key, caged logic renders the answer.
+test('the HUD shows the email, OAuth or API Key, whichever login is in use', async () => {
+  const configDir = await mkdtemp(path.join(tmpdir(), 'claude-hud-auth-e2e-'));
+  const key = 'sk-ant-api03-0123456789abcdefghijABCDEFGHIJ';
+  const render = async (claudeJson, extraEnv) => {
+    await writeFile(path.join(configDir, '.claude.json'), JSON.stringify(claudeJson));
+    const { lines } = await runCage({
+      stdin: { cwd: configDir, model: { display_name: 'Opus' }, context_window: { used_percentage: 1, context_window_size: 200000 } },
+      env: { HOME: configDir, CLAUDE_CONFIG_DIR: configDir, ...extraEnv },
+    });
+    return lines.map(stripAnsi).join('\n');
+  };
+  const answered = (answer) => ({ ...MAX_ACCOUNT, customApiKeyResponses: { [answer]: [key.slice(-20)] } });
+
+  try {
+    await mkdir(path.join(configDir, 'plugins', 'claude-hud'), { recursive: true });
+    await writeFile(path.join(configDir, 'plugins', 'claude-hud', 'config.json'),
+      JSON.stringify({ display: { showAuthUser: true, authUserFullEmail: true, authUserLength: 0 } }));
+
+    const declined = await render(answered('rejected'), { ANTHROPIC_API_KEY: key });
+    assert.match(declined, /someone\.long@example\.com/);
+    assert.doesNotMatch(declined, /API Key/);
+
+    const approved = await render(answered('approved'), { ANTHROPIC_API_KEY: key });
+    assert.match(approved, /API Key/);
+    assert.doesNotMatch(approved, /example\.com/);
+
+    assert.match(await render(answered('approved'), { ANTHROPIC_API_KEY: `${key}-other` }), /someone\.long@example\.com/);
+    assert.match(await render({}, { CLAUDE_CODE_OAUTH_TOKEN: 'fake' }), /OAuth/);
+  } finally {
+    await rm(configDir, { recursive: true, force: true });
+  }
 });
 
 test('deriveAuthInfo returns nulls for missing/invalid input', () => {
-  assert.deepEqual(deriveAuthInfo(null, {}), { method: null, user: null, email: null });
-  assert.deepEqual(deriveAuthInfo('junk', {}), { method: null, user: null, email: null });
-  assert.deepEqual(deriveAuthInfo({ oauthAccount: 42 }, {}), { method: null, user: null, email: null });
+  assert.deepEqual(deriveAuthInfo(null, NO_KEY, false), { method: null, user: null, email: null });
+  assert.deepEqual(deriveAuthInfo('junk', NO_KEY, false), { method: null, user: null, email: null });
+  assert.deepEqual(deriveAuthInfo({ oauthAccount: 42 }, NO_KEY, false), { method: null, user: null, email: null });
 });
 
 test('deriveAuthInfo strips ANSI sequences and control characters from values', () => {
@@ -69,7 +111,7 @@ test('deriveAuthInfo strips ANSI sequences and control characters from values', 
       emailAddress: 'evil\x1b[31m@example.com',
       organizationType: 'claude_max',
     },
-  }, {});
+  }, NO_KEY, false);
   assert.equal(info.user, 'evil');
 });
 
@@ -119,7 +161,7 @@ test('truncateUser truncates with ellipsis and honors 0 = full', () => {
 });
 
 test('formatAuthSegment joins method and truncated user', () => {
-  const info = deriveAuthInfo(MAX_ACCOUNT, {});
+  const info = deriveAuthInfo(MAX_ACCOUNT, NO_KEY, false);
   assert.equal(
     formatAuthSegment(info, { showAuth: true, showAuthUser: true, authUserLength: 8 }),
     'Claude Max 20x · someone.…',
@@ -137,7 +179,7 @@ test('formatAuthSegment joins method and truncated user', () => {
 });
 
 test('authUserFullEmail shows the whole email address (#864)', () => {
-  const info = deriveAuthInfo(MAX_ACCOUNT, {});
+  const info = deriveAuthInfo(MAX_ACCOUNT, NO_KEY, false);
   assert.equal(
     formatAuthSegment(info, { showAuth: true, showAuthUser: true, authUserFullEmail: true, authUserLength: 0 }),
     'Claude Max 20x · someone.long@example.com',
@@ -147,7 +189,7 @@ test('authUserFullEmail shows the whole email address (#864)', () => {
     'someone.…',
   );
   // Without an email there is nothing fuller to show, so the display name stays.
-  const named = deriveAuthInfo({ oauthAccount: { displayName: 'Some One' } }, {});
+  const named = deriveAuthInfo({ oauthAccount: { displayName: 'Some One' } }, NO_KEY, false);
   assert.equal(formatAuthSegment(named, { showAuthUser: true, authUserFullEmail: true, authUserLength: 0 }), 'Some One');
   // Off by default.
   assert.equal(formatAuthSegment(info, { showAuthUser: true, authUserLength: 0 }), 'someone.long');

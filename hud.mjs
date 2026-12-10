@@ -116,15 +116,14 @@ export function readStdin(stream = process.stdin) {
   });
 }
 
-// Logic sees no secrets: no PATH, no tokens. It only learns whether an API key is set, and the
-// base URL without credentials or query.
+// Logic sees no secrets: no PATH, no keys, no tokens. It only learns the base URL without credentials
+// or query, and, from collector.loginFacts, whether Claude Code was told to use the API key.
 const PASSED_ENV = ['HOME', 'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH', 'SystemRoot', 'TZ', 'LANG', 'LANGUAGE', 'LC_ALL', 'LC_CTYPE',
   'LC_TIME', 'LC_MESSAGES', 'COLUMNS', 'DEBUG', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX'];
 
 export function cageEnv(env = process.env) {
   const caged = { PATH: '' };
   for (const name of PASSED_ENV) if (typeof env[name] === 'string') caged[name] = env[name];
-  if (env.ANTHROPIC_API_KEY?.trim()) caged.ANTHROPIC_API_KEY = 'set';
   for (const name of ['ANTHROPIC_BASE_URL', 'ANTHROPIC_API_BASE_URL']) {
     try {
       const url = new URL(env[name]?.trim() ?? '');
@@ -241,7 +240,7 @@ export async function runCage({ stdin = null, now = Date.now(), probes = async (
       settle(null, audit ? { ...output, outside: report ? JSON.parse(report.slice('claude-hud audit '.length)) : ['no audit report'] } : output);
     });
     probes.start?.(); // after the spawn: logic's startup is the long pole
-    send({ stdin, now, paths: named, ...(command ? { command } : {}) });
+    send({ stdin, now, paths: named, login: collector.loginFacts(paths, env), ...(command ? { command } : {}) });
   });
 }
 

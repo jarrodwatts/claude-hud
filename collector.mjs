@@ -181,6 +181,26 @@ function readJsonObject(file, maxBytes = 64 * 1024) {
   }
 }
 
+/**
+ * What the environment says about the login, with no secret in it. Exporting ANTHROPIC_API_KEY doesn't
+ * mean Claude Code uses it: an interactive session asks once per key, and uses it only if approved. It
+ * keeps the answer in claude.json under the key's last 20 characters.
+ */
+export function loginFacts(paths, env = process.env) {
+  const key = env.ANTHROPIC_API_KEY?.trim();
+  let apiKey = null;
+  if (key) {
+    apiKey = 'unanswered';
+    try {
+      const answers = JSON.parse(fs.readFileSync(paths.claudeJson, 'utf8'))?.customApiKeyResponses;
+      const listed = (list) => Array.isArray(list) && list.includes(key.slice(-20));
+      if (listed(answers?.approved)) apiKey = 'approved';
+      else if (listed(answers?.rejected)) apiKey = 'rejected';
+    } catch { /* no readable claude.json, so no answer */ }
+  }
+  return { apiKey, oauthToken: Boolean(env.CLAUDE_CODE_OAUTH_TOKEN?.trim()) };
+}
+
 /** Reads the user's own config values, claude-hud.json over config.json key by key, for the few keys this file needs. */
 export function userSettings(paths) {
   const files = [readJsonObject(paths.overridePath), readJsonObject(paths.configPath)];
