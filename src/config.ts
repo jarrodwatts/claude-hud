@@ -38,6 +38,7 @@ const ELEMENTS = [
   'promptCache',
   'cacheHitRate',
   'memory',
+  'cpu',
   'environment',
   'tools',
   'skills',
@@ -180,6 +181,7 @@ export interface HudConfig {
     effortFormat: EffortFormatMode;
     showAgentEffort: boolean;
     showMemoryUsage: boolean;
+    showCpu: boolean;
     showPromptCache: boolean;
     promptCacheFormat: typeof PROMPT_CACHE_FORMATS[number];
     showCacheHitRate: boolean;
@@ -288,6 +290,7 @@ export const DEFAULT_CONFIG: HudConfig = {
     effortFormat: 'full',
     showAgentEffort: false,
     showMemoryUsage: false,
+    showCpu: false,
     showPromptCache: false,
     promptCacheFormat: 'absolute',
     showCacheHitRate: false,
