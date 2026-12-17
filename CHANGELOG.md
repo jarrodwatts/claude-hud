@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `display.showAgentCount` and `display.showWorkflowCount` add this session's running subagents and workflows to the first line, e.g. `Agents: 2 │ Workflows: 1`, zero included. An agent runs from its launch until its result (foreground) or completion notice (background); a workflow until its completion notice; either ends early when a `TaskStop` of it succeeds. Every running one counts, not only the latest few the agents line shows, and one open for over 12 hours no longer does. `projectLineOrder` places them as `agentCount` and `workflowCount`. Off by default.
+
 ## [0.22.0] - 2026-12-06
 
 ### Added
