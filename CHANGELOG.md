@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `display.usageCautionThreshold` adds a caution band to usage bars and percentages below the warning one, in `colors.usageCaution` (default yellow). With `colors.usage` green and `colors.usageWarning` 208 it gives green, yellow, orange and red at 0, 50, 75 and 90. `0` (the default) keeps three bands, so nothing changes unless it is set.
+
 ## [0.22.0] - 2026-12-06
 
 ### Added
