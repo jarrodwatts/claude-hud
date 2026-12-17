@@ -12,7 +12,7 @@ import { truncateString } from '../utils/truncate.ts';
 import type { SessionTokenUsage } from '../types.ts';
 import type { Frame, Layout } from './frame.ts';
 import { custom, dim, label, model as modelColor, project as projectColor } from './colors.ts';
-import { claudeCodeVersion, effort, sessionCostUsd, sessionDuration, sessionName } from './derive.ts';
+import { claudeCodeVersion, effort, peerName, sessionCostUsd, sessionDuration, sessionName } from './derive.ts';
 import { vcsPart } from './vcs.ts';
 
 /** A first-line part; `key` lets projectLineOrder move it, null keeps its slot. */
@@ -149,6 +149,12 @@ const labeled = (f: Frame, text: string | null | undefined): string | null => (t
 
 export function sessionNamePart(f: Frame): string | null {
   return f.config?.display?.showSessionName ? labeled(f, sessionName(f)) : null;
+}
+
+export function peerNamePart(f: Frame): string | null {
+  if (!f.config?.display?.showPeerName) return null;
+  const name = peerName(f);
+  return labeled(f, name && (name.startsWith('@') ? name : `@${name}`));
 }
 
 export function versionPart(f: Frame): string | null {

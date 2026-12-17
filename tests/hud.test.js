@@ -84,3 +84,25 @@ test('formatSessionDuration formats Claude Code session time', () => {
   assert.equal(formatSessionDuration(5 * 60_000), '5m');
   assert.equal(formatSessionDuration(125 * 60_000), '2h 5m');
 });
+
+test('the cage reads peer renames from CLAUDE_CONFIG_DIR unless stdin supplies the name', async (t) => {
+  const dir = await realpath(await mkdtemp(path.join(tmpdir(), 'hud-peer-')));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(path.join(dir, 'sessions'));
+  await writeFile(path.join(dir, 'claude-hud.json'), '{"display":{"showPeerName":true}}');
+  const save = (name) => writeFile(path.join(dir, 'sessions', '123.json'), JSON.stringify({ sessionId: 'current', name }));
+  async function render(peer_name) {
+    const input = JSON.stringify({ session_id: 'current', peer_name, model: { display_name: 'Opus' },
+      context_window: { used_percentage: 12, context_window_size: 200000 } });
+    const result = await runCli(input, { CLAUDE_CONFIG_DIR: dir });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  }
+  await save('my-project-ab');
+  assert.match(await render(), /@my-project-ab/);
+  await save('renamed');
+  assert.match(await render(), /@renamed/);
+  const overridden = await render('from-stdin');
+  assert.match(overridden, /@from-stdin/);
+  assert.doesNotMatch(overridden, /@renamed/);
+});

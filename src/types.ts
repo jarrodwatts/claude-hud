@@ -7,6 +7,7 @@ import type { CostTotals } from './daily-cost.ts';
 export interface StdinData {
   session_id?: string;
   session_name?: string;
+  peer_name?: string;
   version?: string;
   transcript_path?: string;
   cwd?: string;
@@ -189,6 +190,7 @@ export interface TranscriptData {
 }
 
 export interface RenderContext {
+  peerName?: string | null;
   stdin: StdinData;
   transcript: TranscriptData;
   claudeMdCount: number;

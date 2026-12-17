@@ -1,5 +1,5 @@
 import { ask, finish, open, type Ask, type Output, type Paths, type Probe } from "./channel.ts";
-import { getUsageFromStdin, isContextUnreported } from "./stdin.ts";
+import { getUsageFromStdin, isContextUnreported, stdinText } from "./stdin.ts";
 import { addSubagentEfforts, parseTranscript } from "./transcript.ts";
 import { renderLines } from "./render/index.ts";
 import { shownAgents } from "./render/activity.ts";
@@ -10,6 +10,7 @@ import { loadConfigFiles, type HudConfig } from "./config.ts";
 import { extraCmdLabel } from "./extra-cmd.ts";
 import { getMemoryUsage, readMemory, type MemoryFacts } from "./memory.ts";
 import { readAuthInfo } from "./auth.ts";
+import { readPeerName } from "./peer-name.ts";
 import { getCostTotals } from "./daily-cost.ts";
 import { getOutputSpeed } from "./speed.ts";
 import { externalUsageSnapshot, resolveUsage, type UsageTarget } from "./external-usage.ts";
@@ -100,6 +101,9 @@ export async function renderStdin(stdin: StdinData, config: HudConfig, { ask, fi
     memoryUsage: "memory" in answers ? getMemoryUsage(readMemory(answers.memory as MemoryFacts)) : null,
     config,
     extraLabel: extraCmdLabel(answers.extra),
+    peerName: display.showPeerName
+      ? stdinText(stdin.peer_name) ?? (files ? readPeerName(paths.sessions, stdin.session_id) : null)
+      : null,
     authInfo: files && (display.showAuth || display.showAuthUser) ? readAuthInfo(paths.claudeJson) : null,
   }, columns, now);
   const snapshot = externalUsageSnapshot(answers["usage.target"] as UsageTarget, stdinUsage, now);
