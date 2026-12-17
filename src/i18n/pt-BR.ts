@@ -19,6 +19,8 @@ export const ptBR: Messages = {
   "label.lastReply": "Última resposta",
   "label.advisor": "Consultor",
   "label.compactions": "Compactações",
+  "label.agents": "Agentes",
+  "label.workflows": "Fluxos",
 
   // Status
   "status.limitReached": "Limite atingido",

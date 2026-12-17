@@ -19,6 +19,8 @@ export const zhHant: Messages = {
   "label.lastReply": "上次回覆",
   "label.advisor": "顧問",
   "label.compactions": "壓縮次數",
+  "label.agents": "代理",
+  "label.workflows": "工作流",
 
   // Status
   "status.limitReached": "已達上限",

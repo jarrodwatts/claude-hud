@@ -17,6 +17,8 @@ export type MessageKey =
   | "label.lastReply"
   | "label.advisor"
   | "label.compactions"
+  | "label.agents"
+  | "label.workflows"
   // Status
   | "status.limitReached"
   | "status.allTodosComplete"

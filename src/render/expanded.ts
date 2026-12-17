@@ -8,7 +8,7 @@ import type { LabelAlign } from './labels.ts';
 import { addedDirsLine, cacheHitRateLine, environmentLine, memoryLine, promptCacheLine, sessionTimeLine } from './lines.ts';
 import { orderParts } from './order.ts';
 import {
-  advisorPart, authPart, compactionsPart, costPart, customLinePart, durationPart, extraPart, modelBadge,
+  advisorPart, agentCountPart, authPart, compactionsPart, costPart, customLinePart, durationPart, extraPart, workflowCountPart, modelBadge,
   projectParts, sessionNamePart, sessionTokensSummary, speedPart, versionPart, type Part,
 } from './parts.ts';
 import { usageParts } from './usage.ts';
@@ -34,6 +34,8 @@ function projectLine(f: Frame): string | null {
   add(sessionNamePart(f), 'sessionName');
   add(versionPart(f), 'version');
   add(extraPart(f), 'extra');
+  add(agentCountPart(f), 'agentCount');
+  add(workflowCountPart(f), 'workflowCount');
   add(durationPart(f), 'duration');
   // Until cost is placed in elementOrder, it stays on the first line.
   if (!elementOrder(f).includes('cost')) add(costPart(f), 'cost');

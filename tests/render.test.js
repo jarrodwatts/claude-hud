@@ -589,3 +589,26 @@ test('the memory line keeps its fixed bands under a usage caution threshold', ()
   const config = { lineLayout: 'expanded', display: { showMemoryUsage: true, showUsage: false, usageCautionThreshold: 50 } };
   assert.ok(raw(ctx({ memoryUsage: memory, config })).join('\n').includes(`${BRIGHT_BLUE}60%`));
 });
+
+const openTasks = (...kinds) => kinds.map((kind) => ({ kind, startTime: ago(5 * MINUTE) }));
+
+test('showAgentCount and showWorkflowCount add the running counts to the first line, zero included', () => {
+  const transcript = { openTasks: openTasks('agent', 'workflow', 'agent') };
+  const both = { display: { showAgentCount: true, showWorkflowCount: true } };
+  assert.equal(lines(ctx({ transcript, config: both }))[0], '[Opus] │ my-project │ Agents: 2 │ Workflows: 1');
+  assert.equal(lines(ctx({ config: both }))[0], '[Opus] │ my-project │ Agents: 0 │ Workflows: 0', 'zero shows, so the count is always there');
+  assert.equal(lines(ctx({ transcript, config: { display: { showWorkflowCount: true } } }))[0], '[Opus] │ my-project │ Workflows: 1');
+  assert.equal(lines(ctx({ transcript }))[0], '[Opus] │ my-project', 'off by default');
+  assert.match(lines(ctx({ transcript, config: compact(both) }))[0], /my-project \| Agents: 2 \| Workflows: 1$/);
+});
+
+test('the running counts drop a task open for over 12 hours, a lost completion', () => {
+  const transcript = { openTasks: [{ kind: 'agent', startTime: ago(13 * HOUR) }, ...openTasks('agent')] };
+  const config = { display: { showAgentCount: true } };
+  assert.equal(lines(ctx({ transcript, config }))[0], '[Opus] │ my-project │ Agents: 1');
+});
+
+test('projectLineOrder can move the running counts', () => {
+  const config = { projectLineOrder: ['workflowCount', 'agentCount'], display: { showAgentCount: true, showWorkflowCount: true } };
+  assert.equal(lines(ctx({ transcript: { openTasks: openTasks('workflow') }, config }))[0], 'Workflows: 1 │ Agents: 0 │ [Opus] │ my-project');
+});

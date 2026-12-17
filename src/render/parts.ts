@@ -230,6 +230,24 @@ export function sessionTokensSummary(f: Frame, prefix: string): string | null {
   return segments.length > 0 ? segments.map((segment) => label(segment, f.config?.colors)).join(` ${label('│', f.config?.colors)} `) : null;
 }
 
+// A task open this long lost its completion (a crashed or killed session), so it no longer counts.
+const OPEN_TASK_STALE_MS = 12 * 60 * 60 * 1000;
+
+function runningCount(f: Frame, kind: 'agent' | 'workflow'): number {
+  return (f.transcript.openTasks ?? [])
+    .filter((task) => task.kind === kind && f.now - task.startTime.getTime() <= OPEN_TASK_STALE_MS).length;
+}
+
+/** `Agents: 2`: this session's subagents still running, shown at zero too. */
+export function agentCountPart(f: Frame): string | null {
+  return f.config?.display?.showAgentCount === true ? labeled(f, `${t('label.agents')}: ${runningCount(f, 'agent')}`) : null;
+}
+
+/** `Workflows: 1`: this session's workflows still running, shown at zero too. */
+export function workflowCountPart(f: Frame): string | null {
+  return f.config?.display?.showWorkflowCount === true ? labeled(f, `${t('label.workflows')}: ${runningCount(f, 'workflow')}`) : null;
+}
+
 export function compactionsPart(f: Frame): string | null {
   const count = f.transcript.compactionCount ?? 0;
   return f.config?.display?.showCompactions === true && count > 0 ? label(`${t('label.compactions')}: ${count}`, f.config?.colors) : null;

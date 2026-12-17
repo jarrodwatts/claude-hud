@@ -7,7 +7,7 @@ import { contextBarAndValue, tokenBreakdown } from './context.ts';
 import { cacheHitRateLine, promptCacheLine, sessionTimeLine } from './lines.ts';
 import { orderParts } from './order.ts';
 import {
-  advisorPart, authPart, compactionsPart, configCountParts, costPart, customLinePart, durationPart, extraPart,
+  advisorPart, agentCountPart, authPart, compactionsPart, configCountParts, costPart, customLinePart, durationPart, extraPart, workflowCountPart,
   modelBadge, projectParts, sessionNamePart, sessionTokensSummary, speedPart, versionPart, type Part,
 } from './parts.ts';
 import { usageParts } from './usage.ts';
@@ -43,6 +43,8 @@ function sessionLine(f: Frame): string {
   add(costPart(f), 'cost');
   add(speedPart(f), 'speed');
   add(extraPart(f), 'extra');
+  add(agentCountPart(f), 'agentCount');
+  add(workflowCountPart(f), 'workflowCount');
   add(authPart(f), 'auth');
   add(customLinePart(f, 'last'));
   const line = orderParts(parts, f.config?.projectLineOrder ?? DEFAULT_PROJECT_LINE_ORDER).join(' | ');
