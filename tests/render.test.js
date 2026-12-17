@@ -568,3 +568,18 @@ test('untrusted text cannot emit terminal control sequences', () => {
     assert.ok(!out.includes('\x1b]52'));
   }
 });
+
+test('peer name is opt-in, orderable and sanitized in both first-line layouts', () => {
+  const peerName = 'my-project-ab';
+  for (const lineLayout of ['expanded', 'compact']) {
+    const config = { lineLayout, projectLineOrder: ['peerName', 'model'] };
+    const first = (stdin = {}) => lines(ctx({ config, stdin, peerName }))[0];
+    assert.doesNotMatch(first({ peer_name: 'hidden' }), /hidden|my-project-ab/);
+    config.display = { showPeerName: true };
+    assert.match(first(), /^@my-project-ab /);
+    const line = first({ peer_name: ' @my\x1b[2J-\u202epeer\n ' });
+    assert.match(line, /^@my-peer /);
+    assert.doesNotMatch(line, /my-project-ab/);
+    assert.match(first({ peer_name: '  ' }), /^@my-project-ab /);
+  }
+});

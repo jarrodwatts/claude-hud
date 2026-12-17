@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Set `display.showPeerName` to `true` to show the session’s peer name (e.g. `@my-project-ab`) on the first line in either layout. Use `peerName` in `projectLineOrder` to position it. Off by default (#856).
+
 ## [0.22.0] - 2026-12-06
 
 ### Added

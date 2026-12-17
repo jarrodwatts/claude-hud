@@ -78,6 +78,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "display.skillsMaxVisible": "Maximum skill names shown on the skills line before `+N more`. `0` means unlimited",
   "display.showAgents": "Show agents activity line",
   "display.showTodos": "Show todos progress line",
+  "display.showPeerName": "Show the current session’s peer name as `@name` on the first line",
   "display.showSessionName": "Show the session name: the `/rename` name, or the title Claude Code generated",
   "display.showSessionTokens": "Show the session's cumulative token totals, e.g. `Tokens 262k (in: 6k, out: 2k, cache: 254k)`",
   "display.showLastTurnTokens": "Show the tokens used since your last prompt, e.g. `Last turn 48k`. It sits with the `display.showSessionTokens` summary (the `sessionTokens` element) and works with or without it",

@@ -56,6 +56,7 @@ const FIRST_LINE_SEGMENTS = [
   'project',
   'advisor',
   'sessionName',
+  'peerName',
   'version',
   'extra',
   'duration',
@@ -168,6 +169,7 @@ export interface HudConfig {
     showAgents: boolean;
     showTodos: boolean;
     showSessionName: boolean;
+    showPeerName: boolean;
     showAuth: boolean;
     showAuthUser: boolean;
     // Show the whole email address instead of its local part.
@@ -277,6 +279,7 @@ export const DEFAULT_CONFIG: HudConfig = {
     showAgents: false,
     showTodos: false,
     showSessionName: false,
+    showPeerName: false,
     showAuth: false,
     showAuthUser: false,
     authUserFullEmail: false,

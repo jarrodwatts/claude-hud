@@ -191,8 +191,8 @@ test('element lists keep known names once, in order', () => {
   assert.deepEqual(mergeConfig({ elementOrder: names }).elementOrder, ['project', 'agents', 'usage']);
   assert.deepEqual(mergeConfig({ display: { rightAlign: names } }).display.rightAlign, ['project', 'agents', 'usage']);
   assert.deepEqual(
-    mergeConfig({ projectLineOrder: ['cost', 'model', 'cost', 'bogus'] }).projectLineOrder,
-    ['cost', 'model'],
+    mergeConfig({ projectLineOrder: ['cost', 'peerName', 'model', 'cost', 'bogus'] }).projectLineOrder,
+    ['cost', 'peerName', 'model'],
   );
 
   // elementOrder must keep at least one element; the others may be empty.

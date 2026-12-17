@@ -1,0 +1,11 @@
+{
+  "note": "Peer names strip terminal escapes, controls and bidi overrides before display (#856).",
+  "columns": 200,
+  "config": { "display": { "showPeerName": true } },
+  "stdin": {
+    "model": { "display_name": "Opus" },
+    "context_window": { "used_percentage": 45, "context_window_size": 200000 },
+    "peer_name": "my\u001b[2J-\u202eproject\u001b]0;hidden\u0007-\nab😀"
+  },
+  "expect": ["exit 0", "only safe escapes", "no lone surrogate", "contains @my-project-ab😀", "lacks hidden"]
+}

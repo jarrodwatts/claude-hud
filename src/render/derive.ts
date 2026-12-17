@@ -11,6 +11,9 @@ export const contextUsage = (ctx: RenderContext): ContextUsage =>
 
 export const sessionName = (ctx: RenderContext): string | undefined => stdinText(ctx.stdin.session_name);
 
+export const peerName = (ctx: RenderContext): string | undefined =>
+  stdinText(ctx.stdin.peer_name) ?? stdinText(ctx.peerName);
+
 export const claudeCodeVersion = (ctx: RenderContext): string | undefined => stdinText(ctx.stdin.version, 32);
 
 export const outputStyle = (ctx: RenderContext): string | undefined => stdinText(ctx.stdin.output_style?.name, 40);

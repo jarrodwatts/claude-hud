@@ -21,6 +21,7 @@ export interface Paths {
   override: string;
   heartbeat: string;
   claudeJson: string;
+  sessions: string;
   user: { claudeMd: string; rules: string; settings: string };
   /** dotClaudeMd, rules and settings are null when the project's .claude is the user's config dir. */
   project: {
