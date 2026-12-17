@@ -4,9 +4,11 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-17
+
 ### Added
-- `display.usageCautionThreshold` adds a caution band to usage bars and percentages below the warning one, in `colors.usageCaution` (default yellow). With `colors.usage` green and `colors.usageWarning` 208 it gives green, yellow, orange and red at 0, 50, 75 and 90. `0` (the default) keeps three bands, so nothing changes unless it is set.
-- `display.showAgentCount` and `display.showWorkflowCount` add this session's running subagents and workflows to the first line, e.g. `Agents: 2 │ Workflows: 1`, zero included. An agent runs from its launch until its result (foreground) or completion notice (background); a workflow until its completion notice; either ends early when a `TaskStop` of it succeeds. Every running one counts, not only the latest few the agents line shows, and one open for over 12 hours no longer does. `projectLineOrder` places them as `agentCount` and `workflowCount`. Off by default.
+- `display.usageCautionThreshold` adds a caution band to usage bars and percentages below the warning one, in `colors.usageCaution` (default yellow). With `colors.usage` green and `colors.usageWarning` 208 it gives green, yellow, orange and red at 0, 50, 75 and 90. `0` (the default) keeps three bands, so nothing changes unless it is set. Thanks to @roeiba (#928).
+- `display.showAgentCount` and `display.showWorkflowCount` add this session's running subagents and workflows to the first line, e.g. `Agents: 2 │ Workflows: 1`, zero included. An agent runs from its launch until its result (foreground) or completion notice (background); a workflow until its completion notice; either ends early when a `TaskStop` of it succeeds. Every running one counts, not only the latest few the agents line shows, and one open for over 12 hours no longer does. `projectLineOrder` places them as `agentCount` and `workflowCount`. Off by default. Thanks to @roeiba (#927).
 
 ## [0.22.0] - 2026-12-06
 
