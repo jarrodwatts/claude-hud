@@ -568,3 +568,24 @@ test('untrusted text cannot emit terminal control sequences', () => {
     assert.ok(!out.includes('\x1b]52'));
   }
 });
+
+test('usageCautionThreshold adds a caution band below the warning band', () => {
+  const display = { usageCautionThreshold: 50 };
+  assert.ok(usageColour(49, display).includes(`${BRIGHT_BLUE}49%`));
+  assert.ok(usageColour(50, display).includes(`${YELLOW}50%`));
+  assert.ok(usageColour(74, display).includes(`${YELLOW}74%`));
+  assert.ok(usageColour(60, display).includes(`${YELLOW}█`), 'the bar follows the same bands');
+  assert.ok(usageColour(75, display).includes(`${BRIGHT_MAGENTA}75%`));
+  assert.ok(usageColour(90, display).includes(`${RED}90%`));
+  assert.ok(usageColour(60, { ...display, usageCautionThreshold: 0 }).includes(`${BRIGHT_BLUE}60%`), '0 turns the band off');
+  assert.ok(usageColour(60).includes(`${BRIGHT_BLUE}60%`), 'off by default');
+  const orange = '\x1b[38;5;208m';
+  const colors = { usageCaution: 208 };
+  assert.ok(raw(ctx({ usageData: usage({ fiveHour: 60, sevenDay: null }), config: { display, colors } })).join('\n').includes(`${orange}60%`));
+});
+
+test('the memory line keeps its fixed bands under a usage caution threshold', () => {
+  const memory = { usedBytes: 6e9, totalBytes: 10e9, usedPercent: 60 };
+  const config = { lineLayout: 'expanded', display: { showMemoryUsage: true, showUsage: false, usageCautionThreshold: 50 } };
+  assert.ok(raw(ctx({ memoryUsage: memory, config })).join('\n').includes(`${BRIGHT_BLUE}60%`));
+});
