@@ -63,6 +63,8 @@ const FIRST_LINE_SEGMENTS = [
   'speed',
   'auth',
   'compactions',
+  'agentCount',
+  'workflowCount',
 ] as const;
 
 export type LineLayoutType = typeof LINE_LAYOUTS[number];
@@ -189,6 +191,8 @@ export interface HudConfig {
     showSessionStartDate: boolean;
     showLastResponseAt: boolean;
     showCompactions: boolean;
+    showAgentCount: boolean;
+    showWorkflowCount: boolean;
     mergeGroups: HudElement[][];
     // Elements pushed to the right edge of a merged line, when it fits and the width is known.
     rightAlign: HudElement[];
@@ -297,6 +301,8 @@ export const DEFAULT_CONFIG: HudConfig = {
     showSessionStartDate: false,
     showLastResponseAt: false,
     showCompactions: false,
+    showAgentCount: false,
+    showWorkflowCount: false,
     mergeGroups: DEFAULT_MERGE_GROUPS.map(group => [...group]),
     rightAlign: [],
     contextWarningThreshold: 70,

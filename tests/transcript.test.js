@@ -712,3 +712,78 @@ test('saved state that no longer parses is dropped and the transcript reread', a
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+// openTasks: the running subagents and workflows behind display.showAgentCount / showWorkflowCount.
+const OPEN_AT = '2026-10-01T00:00:00.000Z';
+const taskNotice = (taskId, toolUseId) => ({
+  type: 'queue-operation', operation: 'enqueue', timestamp: '2026-10-01T00:01:00.000Z',
+  content: `<task-notification>\n<task-id>${taskId}</task-id>\n${toolUseId ? `<tool-use-id>${toolUseId}</tool-use-id>\n` : ''}<status>completed</status>\n</task-notification>`,
+});
+const openKinds = (r) => (r.openTasks ?? []).map((task) => task.kind).sort();
+const openLaunch = [
+  toolUse('fg', 'Agent', { subagent_type: 'Explore' }, OPEN_AT),
+  toolUse('bg', 'Agent', { run_in_background: true }, OPEN_AT),
+  toolResult('bg', { timestamp: OPEN_AT, toolUseResult: { isAsync: true, agentId: 'agent-bg' } }),
+  toolUse('wf1', 'Workflow', { script: 'export const meta = {}' }, OPEN_AT),
+  toolResult('wf1', { timestamp: OPEN_AT, toolUseResult: { status: 'async_launched', taskId: 'wtask1' } }),
+  toolUse('wf2', 'Workflow', {}, OPEN_AT),
+  toolResult('wf2', { timestamp: OPEN_AT, toolUseResult: { status: 'async_launched', taskId: 'wtask2' } }),
+];
+
+test('openTasks counts agents and workflows from launch until their result, notice or stop', async () => {
+  const running = await parse(openLaunch);
+  assert.deepEqual(openKinds(running), ['agent', 'agent', 'workflow', 'workflow']);
+  assert.equal(running.openTasks[0].startTime.toISOString(), OPEN_AT);
+
+  const finished = await parse([
+    ...openLaunch,
+    toolResult('fg', { timestamp: OPEN_AT }),
+    taskNotice('agent-bg'),
+    taskNotice('wtask1', 'wf1'),
+    toolUse('stop', 'TaskStop', { task_id: 'wtask2' }, OPEN_AT),
+    toolResult('stop', { timestamp: OPEN_AT }),
+  ]);
+  assert.deepEqual(openKinds(finished), []);
+});
+
+test('openTasks keeps a task whose stop failed, and never counts a launch that failed', async () => {
+  const r = await parse([
+    ...openLaunch.slice(3),
+    toolUse('stop', 'TaskStop', { task_id: 'wtask1' }, OPEN_AT),
+    toolResult('stop', { timestamp: OPEN_AT, isError: true }),
+    toolUse('bad', 'Workflow', {}, OPEN_AT),
+    toolResult('bad', { timestamp: OPEN_AT, isError: true }),
+    toolUse('stop-other', 'TaskStop', { task_id: 'a-bash-shell' }, OPEN_AT),
+    toolResult('stop-other', { timestamp: OPEN_AT }),
+    taskNotice('unknown-task'),
+    { type: 'queue-operation', operation: 'enqueue', timestamp: OPEN_AT, content: '<tool-use-id>wf2</tool-use-id>' },
+  ]);
+  assert.deepEqual(openKinds(r), ['workflow', 'workflow'], 'a notice needs a task id, and a known one or the launch tool-use id');
+});
+
+test('openTasks keeps a long-running agent after the activity list has dropped it', async () => {
+  const entries = [
+    toolUse('first', 'Agent', { run_in_background: true }, OPEN_AT),
+    toolResult('first', { timestamp: OPEN_AT, toolUseResult: { isAsync: true, agentId: 'a0' } }),
+  ];
+  for (let i = 0; i < 12; i++) entries.push(toolUse(`fg${i}`, 'Agent', {}, OPEN_AT), toolResult(`fg${i}`, { timestamp: OPEN_AT }));
+  const r = await parse(entries);
+  assert.equal(r.agents.some((agent) => agent.id === 'first'), false);
+  assert.deepEqual(openKinds(r), ['agent']);
+});
+
+test('openTasks survive a resumed read, and close from the appended notice', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'hud-open-tasks-'));
+  try {
+    const file = path.join(dir, 'transcript.jsonl');
+    const jsonl = (entries) => entries.map((entry) => JSON.stringify(entry) + '\n').join('');
+    await writeFile(file, jsonl(openLaunch.slice(3)));
+    assert.deepEqual(openKinds(await parseTranscript(file, dir)), ['workflow', 'workflow']);
+    await appendFile(file, jsonl([taskNotice('wtask2'), toolUse('stop', 'TaskStop', { task_id: 'wtask1' }, OPEN_AT)]));
+    assert.deepEqual(openKinds(await parseTranscript(file, dir)), ['workflow'], 'a notice without a tool-use id resolves by task id; the stop has no result yet');
+    await appendFile(file, jsonl([toolResult('stop', { timestamp: OPEN_AT })]));
+    assert.deepEqual(openKinds(await parseTranscript(file, dir)), []);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
