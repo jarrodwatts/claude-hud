@@ -64,6 +64,8 @@ const FIRST_LINE_SEGMENTS = [
   'speed',
   'auth',
   'compactions',
+  'agentCount',
+  'workflowCount',
 ] as const;
 
 export type LineLayoutType = typeof LINE_LAYOUTS[number];
@@ -90,6 +92,7 @@ export interface HudColorOverrides {
   usage: HudColorValue;
   warning: HudColorValue;
   usageWarning: HudColorValue;
+  usageCaution: HudColorValue;
   critical: HudColorValue;
   model: HudColorValue;
   project: HudColorValue;
@@ -190,12 +193,15 @@ export interface HudConfig {
     showSessionStartDate: boolean;
     showLastResponseAt: boolean;
     showCompactions: boolean;
+    showAgentCount: boolean;
+    showWorkflowCount: boolean;
     mergeGroups: HudElement[][];
     // Elements pushed to the right edge of a merged line, when it fits and the width is known.
     rightAlign: HudElement[];
     contextWarningThreshold: number;
     contextCriticalThreshold: number;
     usageThreshold: number;
+    usageCautionThreshold: number;
     usageWarningThreshold: number;
     usageCriticalThreshold: number;
     sevenDayThreshold: number;
@@ -298,11 +304,14 @@ export const DEFAULT_CONFIG: HudConfig = {
     showSessionStartDate: false,
     showLastResponseAt: false,
     showCompactions: false,
+    showAgentCount: false,
+    showWorkflowCount: false,
     mergeGroups: DEFAULT_MERGE_GROUPS.map(group => [...group]),
     rightAlign: [],
     contextWarningThreshold: 70,
     contextCriticalThreshold: 85,
     usageThreshold: 0,
+    usageCautionThreshold: 0,
     usageWarningThreshold: 75,
     usageCriticalThreshold: 90,
     sevenDayThreshold: 80,
@@ -329,6 +338,7 @@ export const DEFAULT_CONFIG: HudConfig = {
     usage: 'brightBlue',
     warning: 'yellow',
     usageWarning: 'brightMagenta',
+    usageCaution: 'yellow',
     critical: 'red',
     model: 'cyan',
     project: 'yellow',
@@ -447,6 +457,7 @@ const RULES: Record<string, Rule> = {
   'display.contextWarningThreshold': clamp(0, 100),
   'display.contextCriticalThreshold': clamp(0, 100),
   'display.usageThreshold': clamp(0, 100),
+  'display.usageCautionThreshold': clamp(0, 100),
   'display.usageWarningThreshold': clamp(0, 100),
   'display.usageCriticalThreshold': clamp(0, 100),
   'display.sevenDayThreshold': clamp(0, 100),

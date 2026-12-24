@@ -583,3 +583,47 @@ test('peer name is opt-in, orderable and sanitized in both first-line layouts', 
     assert.match(first({ peer_name: '  ' }), /^@my-project-ab /);
   }
 });
+
+test('usageCautionThreshold adds a caution band below the warning band', () => {
+  const display = { usageCautionThreshold: 50 };
+  assert.ok(usageColour(49, display).includes(`${BRIGHT_BLUE}49%`));
+  assert.ok(usageColour(50, display).includes(`${YELLOW}50%`));
+  assert.ok(usageColour(74, display).includes(`${YELLOW}74%`));
+  assert.ok(usageColour(60, display).includes(`${YELLOW}█`), 'the bar follows the same bands');
+  assert.ok(usageColour(75, display).includes(`${BRIGHT_MAGENTA}75%`));
+  assert.ok(usageColour(90, display).includes(`${RED}90%`));
+  assert.ok(usageColour(60, { ...display, usageCautionThreshold: 0 }).includes(`${BRIGHT_BLUE}60%`), '0 turns the band off');
+  assert.ok(usageColour(60).includes(`${BRIGHT_BLUE}60%`), 'off by default');
+  const orange = '\x1b[38;5;208m';
+  const colors = { usageCaution: 208 };
+  assert.ok(raw(ctx({ usageData: usage({ fiveHour: 60, sevenDay: null }), config: { display, colors } })).join('\n').includes(`${orange}60%`));
+});
+
+test('the memory line keeps its fixed bands under a usage caution threshold', () => {
+  const memory = { usedBytes: 6e9, totalBytes: 10e9, usedPercent: 60 };
+  const config = { lineLayout: 'expanded', display: { showMemoryUsage: true, showUsage: false, usageCautionThreshold: 50 } };
+  assert.ok(raw(ctx({ memoryUsage: memory, config })).join('\n').includes(`${BRIGHT_BLUE}60%`));
+});
+
+const openTasks = (...kinds) => kinds.map((kind) => ({ kind, startTime: ago(5 * MINUTE) }));
+
+test('showAgentCount and showWorkflowCount add the running counts to the first line, zero included', () => {
+  const transcript = { openTasks: openTasks('agent', 'workflow', 'agent') };
+  const both = { display: { showAgentCount: true, showWorkflowCount: true } };
+  assert.equal(lines(ctx({ transcript, config: both }))[0], '[Opus] │ my-project │ Agents: 2 │ Workflows: 1');
+  assert.equal(lines(ctx({ config: both }))[0], '[Opus] │ my-project │ Agents: 0 │ Workflows: 0', 'zero shows, so the count is always there');
+  assert.equal(lines(ctx({ transcript, config: { display: { showWorkflowCount: true } } }))[0], '[Opus] │ my-project │ Workflows: 1');
+  assert.equal(lines(ctx({ transcript }))[0], '[Opus] │ my-project', 'off by default');
+  assert.match(lines(ctx({ transcript, config: compact(both) }))[0], /my-project \| Agents: 2 \| Workflows: 1$/);
+});
+
+test('the running counts drop a task open for over 12 hours, a lost completion', () => {
+  const transcript = { openTasks: [{ kind: 'agent', startTime: ago(13 * HOUR) }, ...openTasks('agent')] };
+  const config = { display: { showAgentCount: true } };
+  assert.equal(lines(ctx({ transcript, config }))[0], '[Opus] │ my-project │ Agents: 1');
+});
+
+test('projectLineOrder can move the running counts', () => {
+  const config = { projectLineOrder: ['workflowCount', 'agentCount'], display: { showAgentCount: true, showWorkflowCount: true } };
+  assert.equal(lines(ctx({ transcript: { openTasks: openTasks('workflow') }, config }))[0], 'Workflows: 1 │ Agents: 0 │ [Opus] │ my-project');
+});

@@ -19,6 +19,8 @@ export const en: Messages = {
   "label.lastReply": "Last reply",
   "label.advisor": "Advisor",
   "label.compactions": "Compactions",
+  "label.agents": "Agents",
+  "label.workflows": "Workflows",
 
   // Status
   "status.limitReached": "Limit reached",

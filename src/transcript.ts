@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import * as readline from 'node:readline';
 import { createHash } from 'node:crypto';
 import { createDebug } from './debug.ts';
-import type { AgentEntry, SessionTokenUsage, TodoItem, ToolEntry, TranscriptData } from './types.ts';
+import type { AgentEntry, OpenTask, SessionTokenUsage, TodoItem, ToolEntry, TranscriptData } from './types.ts';
 import { displayLabel, sanitizeDisplayText } from './utils/sanitize.ts';
 import { truncateString } from './utils/truncate.ts';
 import { sanitizeTranscriptModel } from './model-source.ts';
@@ -12,6 +12,9 @@ const debug = createDebug('transcript');
 
 const TOOLS_KEPT = 20;
 const AGENTS_KEPT = 10;
+// Bounds for the running agent and workflow counts, so the saved state stays small.
+const OPEN_TASKS_TRACKED = 256;
+const PENDING_STOPS_TRACKED = 64;
 // Tools are tracked beyond those shown so an MCP call's late error still counts, but
 // bounded so the saved parser state stays small however long the session runs.
 const TOOLS_TRACKED = 256;
@@ -51,7 +54,7 @@ interface Entry {
   isCompactSummary?: boolean;
   advisorModel?: unknown;
   message?: { id?: unknown; model?: unknown; content?: Block[] | string; usage?: Usage };
-  toolUseResult?: { resolvedModel?: unknown; isAsync?: unknown; status?: unknown };
+  toolUseResult?: { resolvedModel?: unknown; isAsync?: unknown; status?: unknown; agentId?: unknown; taskId?: unknown };
   compactMetadata?: { postTokens?: unknown };
   attachment?: { type?: string; prompt?: unknown };
   origin?: { kind?: unknown };
@@ -147,6 +150,13 @@ class Parser {
   // launch toolUseResult's agentId). Map agentId -> toolUseId from the launch
   // result so those notifications can still resolve completion.
   private agentIdToToolUseId = new Map<string, string>();
+  // Agents and workflows still running, by launch tool_use id; `start` is epoch ms. Kept apart from
+  // `agents`, which drops the oldest past AGENTS_KEPT however long that one is still running.
+  private openTasks = new Map<string, { kind: OpenTask['kind']; start: number; background: boolean }>();
+  // A launch result's agentId or taskId -> its tool_use id: notices and TaskStop name the task id.
+  private openTaskIds = new Map<string, string>();
+  // A TaskStop's tool_use id -> the task id it stops, until its result says whether it did.
+  private pendingStops = new Map<string, string>();
   // Claude Code logs one API response several times, sometimes non-adjacently, so usage
   // is the per-field max per message id. Ids evicted to bound memory settle into `settled`.
   private usageById = new Map<string, SessionTokenUsage>();
@@ -211,6 +221,9 @@ class Parser {
       // Background Bash and Monitor tasks send the same notice; only agents' are kept.
       const prev = toolUseId && this.agentCompletions.get(toolUseId);
       if (toolUseId && taskId && this.agents.has(toolUseId) && !(prev && prev <= at)) this.agentCompletions.set(toolUseId, at);
+      // The same rule ends a running agent or workflow: the notice needs a task id.
+      const openId = this.openTasks.has(toolUseId ?? '') ? toolUseId : taskId ? this.openTaskIds.get(taskId) : undefined;
+      if (taskId && openId && this.openTasks.get(openId)?.background) this.closeTask(openId);
     }
 
     // Only real turns carry activity; api-request-blob lines replay earlier messages' blocks.
@@ -284,6 +297,7 @@ class Parser {
     if (skill) this.skills.add(skill);
     const server = mcpServer(toolName);
     if (server) this.mcpServers.add(server);
+    this.trackOpenTask(block, at);
 
     if (toolName === 'Task' || toolName === 'Agent') {
       this.agents.set(block.id as string, {
@@ -334,8 +348,53 @@ class Parser {
     }
   }
 
+  // Running counts: an Agent/Task or Workflow launch opens a task, a TaskStop waits for its result.
+  private trackOpenTask(block: Block, at: Date): void {
+    const id = block.id as string;
+    const kind = block.name === 'Workflow' ? 'workflow' : block.name === 'Task' || block.name === 'Agent' ? 'agent' : null;
+    if (kind) {
+      this.openTasks.set(id, { kind, start: at.getTime(), background: block.input?.run_in_background === true });
+      if (cap(this.openTasks, OPEN_TASKS_TRACKED)) {
+        for (const [taskId, toolUseId] of this.openTaskIds) if (!this.openTasks.has(toolUseId)) this.openTaskIds.delete(taskId);
+      }
+    } else if (block.name === 'TaskStop') {
+      const target = block.input?.task_id ?? block.input?.shell_id;
+      if (typeof target === 'string' && this.openTaskIds.has(target)) {
+        this.pendingStops.set(id, target);
+        cap(this.pendingStops, PENDING_STOPS_TRACKED);
+      }
+    }
+  }
+
+  private openTaskResult(block: Block, entry: Entry): void {
+    const id = block.tool_use_id as string;
+    const open = this.openTasks.get(id);
+    if (open) {
+      const result = entry.toolUseResult;
+      for (const taskId of [result?.agentId, result?.taskId]) {
+        if (typeof taskId === 'string' && taskId) this.openTaskIds.set(taskId, id);
+      }
+      if (result?.isAsync === true || result?.status === 'async_launched') open.background = true;
+      // A foreground task ends at its result; a launch that failed never ran.
+      if (!open.background || block.is_error) this.closeTask(id);
+    }
+    const stopped = this.pendingStops.get(id);
+    if (stopped !== undefined) {
+      this.pendingStops.delete(id);
+      // A stopped task sends no notice: the stop's own successful result ends it.
+      const target = this.openTaskIds.get(stopped);
+      if (!block.is_error && target) this.closeTask(target);
+    }
+  }
+
+  private closeTask(toolUseId: string): void {
+    this.openTasks.delete(toolUseId);
+    for (const [taskId, id] of this.openTaskIds) if (id === toolUseId) this.openTaskIds.delete(taskId);
+  }
+
   private toolResult(block: Block, entry: Entry, at: Date): void {
     const id = block.tool_use_id as string;
+    this.openTaskResult(block, entry);
     const tool = this.tools.get(id);
     if (tool) {
       tool.status = block.is_error ? 'error' : 'completed';
@@ -412,6 +471,9 @@ class Parser {
       nextTaskId: this.nextTaskId,
       agentCompletions: [...this.agentCompletions],
       agentIdToToolUseId: [...this.agentIdToToolUseId],
+      openTasks: [...this.openTasks],
+      openTaskIds: [...this.openTaskIds],
+      pendingStops: [...this.pendingStops],
       usageById: [...this.usageById],
       settled: this.settled,
       lastIdlessUsage: this.lastIdlessUsage,
@@ -436,6 +498,10 @@ class Parser {
     parser.nextTaskId = s.nextTaskId;
     parser.agentCompletions = new Map(s.agentCompletions.map(([id, at]) => [id, new Date(at)]));
     parser.agentIdToToolUseId = new Map(s.agentIdToToolUseId);
+    // Absent from state saved before the counts existed.
+    parser.openTasks = new Map(s.openTasks ?? []);
+    parser.openTaskIds = new Map(s.openTaskIds ?? []);
+    parser.pendingStops = new Map(s.pendingStops ?? []);
     parser.usageById = new Map(s.usageById);
     parser.settled = s.settled;
     parser.lastIdlessUsage = s.lastIdlessUsage;
@@ -465,6 +531,7 @@ class Parser {
       ...this.data,
       tools: [...this.tools.values()].slice(-TOOLS_KEPT),
       agents: [...this.agents.values()],
+      openTasks: [...this.openTasks.values()].map(({ kind, start }) => ({ kind, startTime: new Date(start) })),
       skills: [...this.skills],
       mcpServers: [...this.mcpServers],
       mcpErrors: [...this.mcpErrors],

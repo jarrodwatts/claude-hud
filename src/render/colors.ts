@@ -131,15 +131,17 @@ export function getContextColor(
 }
 
 export interface QuotaThresholds {
+  // 0 or absent: no caution band.
+  caution?: number;
   warning?: number;
   critical?: number;
 }
 
 /** The usage band thresholds from `display`; a critical at or below the warning leaves no warning band. */
 export function quotaThresholds(
-  display?: { usageWarningThreshold?: number; usageCriticalThreshold?: number },
+  display?: { usageCautionThreshold?: number; usageWarningThreshold?: number; usageCriticalThreshold?: number },
 ): QuotaThresholds {
-  return { warning: display?.usageWarningThreshold, critical: display?.usageCriticalThreshold };
+  return { caution: display?.usageCautionThreshold, warning: display?.usageWarningThreshold, critical: display?.usageCriticalThreshold };
 }
 
 /**
@@ -156,6 +158,8 @@ export function getQuotaColor(
   const warningAt = thresholds?.warning ?? 75;
   if (percent >= criticalAt || pace === 'critical') return resolveAnsi(colors?.critical, RED);
   if (percent >= warningAt || pace === 'warning') return resolveAnsi(colors?.usageWarning, BRIGHT_MAGENTA);
+  const cautionAt = thresholds?.caution ?? 0;
+  if (cautionAt > 0 && percent >= cautionAt) return resolveAnsi(colors?.usageCaution, YELLOW);
   return resolveAnsi(colors?.usage, BRIGHT_BLUE);
 }
 
