@@ -75,6 +75,8 @@ test('logic may read its settings files but never .credentials.json or the whole
   assert.equal(named.subagents, path.join(home, '.claude', 'projects', 'p', 's', 'subagents'));
   const grants = readGrants('/plugin', named);
   assert.ok(grants.includes(path.join(paths.configDir, 'settings.json')));
+  assert.equal(named.sessions, path.join(paths.configDir, 'sessions'));
+  assert.ok(grants.includes(named.sessions));
   assert.ok(grants.includes(named.project.localSettings));
   assert.ok(grants.includes(named.subagents));
   assert.ok(grants.includes(paths.claudeJson));
