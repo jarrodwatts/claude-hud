@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
@@ -153,4 +154,14 @@ test('getNativeCostUsd hides routed providers unless opted in', () => {
   assert.equal(getNativeCostUsd(cost(1.5, 'claude-opus-5-5@20260101'), { allowRoutedCost: true }), 1.5);
   assert.equal(getNativeCostUsd(cost(0, 'claude-opus-5-5@20260101'), { allowRoutedCost: true }), null);
   assert.deepEqual([formatUsd(12.345), formatUsd(0.1234), formatUsd(0.01234)], ['$12.35', '$0.123', '$0.0123']);
+});
+
+test('readStdin lets the process exit while the writer holds the pipe open', async () => {
+  const hud = new URL('../hud.mjs', import.meta.url).href;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', `const { readStdin } = await import(${JSON.stringify(hud)}); await readStdin();`]);
+  child.stdin.write('{}'); // never ended
+  const timer = setTimeout(() => child.kill(), 5000);
+  const code = await new Promise((resolve) => child.on('exit', resolve));
+  clearTimeout(timer);
+  assert.equal(code, 0);
 });
