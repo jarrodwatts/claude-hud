@@ -182,10 +182,11 @@ function pathAfterFields(record: string, fields: number): string {
 }
 
 // Index (x) and worktree (y) status letters. Renames, copies, and UU conflicts count as modified.
+// `git add -N` puts an addition, rename, or copy in the worktree column: `.A`, `.R`, `.C`.
 function classify(x: string, y: string): TrackedFile['type'] | null {
-  if (x === 'A' || (x === 'U' && y === 'A')) return 'added';
+  if (x === 'A' || ((x === 'U' || x === '.') && y === 'A')) return 'added';
   if (x === 'D' || y === 'D') return 'deleted';
-  if (x === 'M' || y === 'M' || x === 'R' || x === 'C' || x === 'U') return 'modified';
+  if ('MRCU'.includes(x) || 'MRC'.includes(y)) return 'modified';
   return null;
 }
 
