@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- With `gitStatus.showFileStats` on, new files and renames added with `git add -N` are now counted and listed. Before, the branch showed `*` for them, but the file counts and the changed-files line left them out.
+
 ## [0.23.0] - 2026-12-17
 
 ### Added
