@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -83,6 +83,26 @@ test('getGitStatus counts modified, added, deleted, renamed, and untracked files
       ['added:staged.txt', 'deleted:gone.txt', 'modified:keep.txt', 'modified:new name.txt'],
     );
     assert.equal(status.lineDiff, undefined, 'line diffs only run when requested');
+  });
+});
+
+test('getGitStatus counts files and renames added with git add -N', async () => {
+  await withRepo(async ({ dir, git, write }) => {
+    await write('old.txt', 'a\nb\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'files');
+
+    await write('new.txt', 'a\nb\nc\n');
+    await rename(path.join(dir, 'old.txt'), path.join(dir, 'renamed.txt'));
+    git('add', '-N', 'new.txt', 'renamed.txt');
+
+    const status = await getGitStatus(dir, { lineDiffs: true });
+    const { trackedFiles, ...counts } = status.fileStats;
+    assert.deepEqual(counts, { modified: 1, added: 1, deleted: 0, untracked: 0 });
+    assert.deepEqual(trackedFiles, [
+      { basename: 'new.txt', fullPath: 'new.txt', type: 'added', lineDiff: { added: 3, deleted: 0 } },
+      { basename: 'renamed.txt', fullPath: 'renamed.txt', type: 'modified', lineDiff: { added: 0, deleted: 0 } },
+    ]);
   });
 });
 
