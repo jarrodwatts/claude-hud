@@ -13,6 +13,7 @@ All notable changes to Claude HUD will be documented in this file.
 
 ### Fixed
 - With `gitStatus.showFileStats` on, new files and renames added with `git add -N` are now counted and listed. Before, the branch showed `*` for them, but the file counts and the changed-files line left them out.
+- The HUD exits after printing its line even when the program that launched it keeps stdin open. Before, the process stayed alive until the pipe closed (#932).
 
 ## [0.23.0] - 2026-12-17
 

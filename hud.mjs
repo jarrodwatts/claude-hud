@@ -88,7 +88,9 @@ export function readStdin(stream = process.stdin) {
       done = true;
       clearTimeout(noDataTimer);
       clearTimeout(idleTimer);
-      stream.pause();
+      // destroy, not pause: a paused stream reads ahead again after the current chunk, and that pending
+      // read keeps this process alive for as long as the writer holds the pipe open.
+      stream.destroy();
       resolve(value);
     };
     const parse = () => {
