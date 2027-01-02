@@ -4,6 +4,9 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Running tools and subagents now show `◌` instead of `◐`, so `◐` only means medium effort, as in Claude Code (#942).
+
 ## [0.24.0] - 2027-01-02
 
 ### Changed

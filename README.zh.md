@@ -51,8 +51,8 @@ Context █████░░░░░ 45% │ Usage ██░░░░░░░
 可选行包括工具、子代理和待办，此外还有大约一百个选项：
 
 ```
-◐ Edit: auth.ts | ✓ Read ×3 | ✓ Grep ×2        ← 工具
-◐ explore [haiku]: Finding auth code (2m 15s)    ← 子代理
+◌ Edit: auth.ts | ✓ Read ×3 | ✓ Grep ×2        ← 工具
+◌ explore [haiku]: Finding auth code (2m 15s)    ← 子代理
 ▸ Fix authentication bug (2/5)                   ← 待办
 ```
 
