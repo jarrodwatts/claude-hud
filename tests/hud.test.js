@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHudDisabled } from '../hud.mjs';
-import { formatSessionDuration } from '../src/utils/format.ts';
+import { formatSessionDuration, formatTokens } from '../src/utils/format.ts';
 
 const entry = fileURLToPath(new URL('../hud.mjs', import.meta.url));
 
@@ -83,4 +83,11 @@ test('formatSessionDuration formats Claude Code session time', () => {
   assert.equal(formatSessionDuration(30_000), '<1m');
   assert.equal(formatSessionDuration(5 * 60_000), '5m');
   assert.equal(formatSessionDuration(125 * 60_000), '2h 5m');
+});
+
+test('formatTokens switches to M once the k value would round to 1000', () => {
+  assert.equal(formatTokens(999_499), '999k');
+  assert.equal(formatTokens(999_500), '1.0M');
+  assert.equal(formatTokens(999_999), '1.0M');
+  assert.equal(formatTokens(1_000_000), '1.0M');
 });
