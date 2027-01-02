@@ -105,4 +105,8 @@ test('formatBytes handles edge cases', () => {
   assert.equal(formatBytes(1024 ** 4), '1.0 TB');
   assert.equal(formatBytes(5.5 * 1024), '5.5 KB');
   assert.equal(formatBytes(15 * 1024), '15 KB');
+  assert.equal(formatBytes(1023.4 * 1024 ** 2), '1023 MB');
+  assert.equal(formatBytes(1023.6 * 1024 ** 2), '1.0 GB');
+  assert.equal(formatBytes(1023.9 * 1024), '1.0 MB');
+  assert.equal(formatBytes(2000 * 1024 ** 4), '2000 TB');
 });
