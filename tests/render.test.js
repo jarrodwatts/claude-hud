@@ -242,10 +242,10 @@ test('the model badge keeps effort on the model and places the provider by showP
   const badge = (stdin, display = {}, transcript = {}) => lines(ctx({ stdin: { model: { display_name: 'Opus', id: 'opusplan' }, ...stdin }, transcript, config: { display } }))[0].split(' │ ')[0];
   const xhigh = { effort: { level: 'xhigh' } };
   assert.equal(badge({}), '[Opus | Enterprise]');
-  assert.equal(badge(xhigh, { showEffortLevel: true }), '[Opus ◕ xhigh | Enterprise]');
-  assert.equal(badge(xhigh, { showEffortLevel: true, showProvider: true, providerName: 'Acme' }), '[Acme | Opus ◕ xhigh]');
-  assert.equal(badge(xhigh, { showEffortLevel: true, effortFormat: 'symbol' }), '[Opus ◕ | Enterprise]');
-  assert.equal(badge(xhigh, { showEffortLevel: true, effortFormat: 'symbol' }, { ultracodeActive: true }), '[Opus ◕ ultracode(xhigh) | Enterprise]');
+  assert.equal(badge(xhigh, { showEffortLevel: true }), '[Opus ◉ xhigh | Enterprise]');
+  assert.equal(badge(xhigh, { showEffortLevel: true, showProvider: true, providerName: 'Acme' }), '[Acme | Opus ◉ xhigh]');
+  assert.equal(badge(xhigh, { showEffortLevel: true, effortFormat: 'symbol' }), '[Opus ◉ | Enterprise]');
+  assert.equal(badge(xhigh, { showEffortLevel: true, effortFormat: 'symbol' }, { ultracodeActive: true }), '[Opus ◉ ultracode(xhigh) | Enterprise]');
 });
 
 test('the advisor shows a readable model name or the override, capped', () => {
@@ -396,10 +396,10 @@ test('agent effort shows next to the model only with showAgentEffort, in effortF
   const agent = (fields) => ({ id: 'a', type: 'review', status: 'running', startTime: ago(SECOND), effort: 'medium', ...fields });
   const line = (fields, display) => lines(ctx({ transcript: { agents: [agent(fields)] }, config: { display: { showAgents: true, ...display } } }))[2];
   assert.equal(line({ model: 'claude-haiku-4-5' }, {}), '◐ review [haiku-4.5] (1s)');
-  assert.equal(line({ model: 'claude-haiku-4-5' }, { showAgentEffort: true }), '◐ review [haiku-4.5 ◔ medium] (1s)');
-  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'symbol' }), '◐ review [◔] (1s)');
+  assert.equal(line({ model: 'claude-haiku-4-5' }, { showAgentEffort: true }), '◐ review [haiku-4.5 ◐ medium] (1s)');
+  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'symbol' }), '◐ review [◐] (1s)');
   assert.equal(line({}, { showAgentEffort: true, effortFormat: 'text' }), '◐ review [medium] (1s)');
-  assert.equal(line({ effort: '\x1b[31mHIGH' }, { showAgentEffort: true }), '◐ review [◑ high] (1s)');
+  assert.equal(line({ effort: '\x1b[31mHIGH' }, { showAgentEffort: true }), '◐ review [● high] (1s)');
   assert.equal(line({ effort: undefined }, { showAgentEffort: true }), '◐ review (1s)');
 });
 

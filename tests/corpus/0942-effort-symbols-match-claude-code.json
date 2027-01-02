@@ -1,0 +1,11 @@
+{
+  "note": "Effort symbols follow Claude Code's /model picker: ○ low, ◐ medium, ● high, ◉ xhigh, ◈ max (#942). Claude Code 2.1.358 shows ● for high",
+  "columns": 102,
+  "stdin": {
+    "model": { "id": "claude-sonnet-5-6", "display_name": "Sonnet 5.6" },
+    "effort": { "level": "high" }
+  },
+  "expect": ["exit 0", "contains ● high"],
+  "config": { "display": { "showEffortLevel": true } },
+  "versions": { "claudeCode": "2.1.358", "hud": "0.23.0" }
+}
