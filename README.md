@@ -51,8 +51,8 @@ Context █████░░░░░ 45% │ Usage ██░░░░░░░
 Optional lines include tools, agents and todos, plus about a hundred other options:
 
 ```
-◐ Edit: auth.ts | ✓ Read ×3 | ✓ Grep ×2        ← tools
-◐ explore [haiku]: Finding auth code (2m 15s)    ← agents
+◌ Edit: auth.ts | ✓ Read ×3 | ✓ Grep ×2        ← tools
+◌ explore [haiku]: Finding auth code (2m 15s)    ← agents
 ▸ Fix authentication bug (2/5)                   ← todos
 ```
 

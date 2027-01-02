@@ -333,10 +333,10 @@ test('a running Bash target is cut from the start, not shortened like a path (#8
   const bash = (target) => ({ id: target, name: 'Bash', status: 'running', target, startTime: ago(MINUTE) });
   const config = { display: { showTools: true } };
   const shown = (target) => lines(ctx({ transcript: { tools: [bash(target)] }, config }))[2];
-  assert.equal(shown('git -C /home/me/project status'), '◐ Bash: git -C /home/me/p...');
-  assert.equal(shown('curl -s https://example.com/ap...'), '◐ Bash: curl -s https://e...');
-  assert.equal(shown('npm test -- --watch'), '◐ Bash: npm test -- --watch');
-  assert.equal(shown('echo \x1b[31mred\x1b[0m'), '◐ Bash: echo red');
+  assert.equal(shown('git -C /home/me/project status'), '◌ Bash: git -C /home/me/p...');
+  assert.equal(shown('curl -s https://example.com/ap...'), '◌ Bash: curl -s https://e...');
+  assert.equal(shown('npm test -- --watch'), '◌ Bash: npm test -- --watch');
+  assert.equal(shown('echo \x1b[31mred\x1b[0m'), '◌ Bash: echo red');
 });
 
 test('showSeparators puts a rule before the first activity line, clamped to the width', () => {
@@ -354,7 +354,7 @@ test('tools show the two newest running, then counts by frequency', () => {
     tool('Grep', 'completed'), tool('Write', 'running', 'C:\\work\\src\\very\\long\\path\\auth.ts'), tool('mcp__github__create_issue', 'running'),
   ];
   const display = { showTools: true, toolNameMaxLength: 10 };
-  assert.equal(lines(ctx({ transcript: { tools }, config: { display } }))[2], '◐ Write: .../auth.ts | ◐ create_is… | ✓ Read ×2 | ✓ Edit ×1 | ✓ Glob ×1 | ✓ Bash ×1 | +1 more');
+  assert.equal(lines(ctx({ transcript: { tools }, config: { display } }))[2], '◌ Write: .../auth.ts | ◌ create_is… | ✓ Read ×2 | ✓ Edit ×1 | ✓ Glob ×1 | ✓ Bash ×1 | +1 more');
   const skill = tool('Skill', 'completed');
   assert.deepEqual(lines(ctx({ transcript: { tools: [skill, tools[0]], skills: ['commit'] }, config: { display: { showTools: true, showSkills: true } } })).slice(2), [
     '✓ Read ×1',
@@ -372,35 +372,35 @@ test('agents show running first, then those finished within a minute, three at m
   ];
   const config = { display: { showAgents: true } };
   assert.deepEqual(lines(ctx({ transcript: { agents }, config })).slice(2), [
-    '◐ explore [haiku-4.5]: Finding auth code (2m 0s)',
+    '◌ explore [haiku-4.5]: Finding auth code (2m 0s)',
     '✓ plan (4m 30s)',
     '✓ review (2h 2m)',
   ]);
   const running = ['a', 'b', 'c', 'd'].map((id) => agent(id, 'running', 500));
-  assert.deepEqual(lines(ctx({ transcript: { agents: [...running, agents[2]] }, config })).slice(2), ['◐ b (<1s)', '◐ c (<1s)', '◐ d (<1s)']);
+  assert.deepEqual(lines(ctx({ transcript: { agents: [...running, agents[2]] }, config })).slice(2), ['◌ b (<1s)', '◌ c (<1s)', '◌ d (<1s)']);
   const untrusted = [agent('no-end', 'completed', MINUTE), { ...agent('nan', 'completed', MINUTE), endTime: new Date(NaN) }, agent('future', 'completed', MINUTE, -5 * SECOND)];
   assert.equal(lines(ctx({ transcript: { agents: untrusted }, config })).length, 2, 'no trustworthy completion time');
 });
 
 test('agent model IDs shorten to family and version; others pass through', () => {
   const model = (id) => lines(ctx({ transcript: { agents: [{ id: 'a', type: 't', model: id, status: 'running', startTime: ago(SECOND) }] }, config: { display: { showAgents: true } } }))[2];
-  assert.equal(model('claude-opus-4-8[1m]'), '◐ t [opus-4.8] (1s)');
-  assert.equal(model('claude-sonnet-5'), '◐ t [sonnet-5] (1s)');
-  assert.equal(model('claude-3-7-sonnet-20250219'), '◐ t [sonnet-3.7] (1s)');
-  assert.equal(model('us.anthropic.claude-opus-4-6-v1:0'), '◐ t [us.anthropic.claude-opus-4-6-v1:0] (1s)');
-  assert.equal(model('claude-fable-5'), '◐ t [claude-fable-5] (1s)');
-  assert.equal(model('claude-'), '◐ t (1s)');
+  assert.equal(model('claude-opus-4-8[1m]'), '◌ t [opus-4.8] (1s)');
+  assert.equal(model('claude-sonnet-5'), '◌ t [sonnet-5] (1s)');
+  assert.equal(model('claude-3-7-sonnet-20250219'), '◌ t [sonnet-3.7] (1s)');
+  assert.equal(model('us.anthropic.claude-opus-4-6-v1:0'), '◌ t [us.anthropic.claude-opus-4-6-v1:0] (1s)');
+  assert.equal(model('claude-fable-5'), '◌ t [claude-fable-5] (1s)');
+  assert.equal(model('claude-'), '◌ t (1s)');
 });
 
 test('agent effort shows next to the model only with showAgentEffort, in effortFormat', () => {
   const agent = (fields) => ({ id: 'a', type: 'review', status: 'running', startTime: ago(SECOND), effort: 'medium', ...fields });
   const line = (fields, display) => lines(ctx({ transcript: { agents: [agent(fields)] }, config: { display: { showAgents: true, ...display } } }))[2];
-  assert.equal(line({ model: 'claude-haiku-4-5' }, {}), '◐ review [haiku-4.5] (1s)');
-  assert.equal(line({ model: 'claude-haiku-4-5' }, { showAgentEffort: true }), '◐ review [haiku-4.5 ◐ medium] (1s)');
-  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'symbol' }), '◐ review [◐] (1s)');
-  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'text' }), '◐ review [medium] (1s)');
-  assert.equal(line({ effort: '\x1b[31mHIGH' }, { showAgentEffort: true }), '◐ review [● high] (1s)');
-  assert.equal(line({ effort: undefined }, { showAgentEffort: true }), '◐ review (1s)');
+  assert.equal(line({ model: 'claude-haiku-4-5' }, {}), '◌ review [haiku-4.5] (1s)');
+  assert.equal(line({ model: 'claude-haiku-4-5' }, { showAgentEffort: true }), '◌ review [haiku-4.5 ◐ medium] (1s)');
+  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'symbol' }), '◌ review [◐] (1s)');
+  assert.equal(line({}, { showAgentEffort: true, effortFormat: 'text' }), '◌ review [medium] (1s)');
+  assert.equal(line({ effort: '\x1b[31mHIGH' }, { showAgentEffort: true }), '◌ review [● high] (1s)');
+  assert.equal(line({ effort: undefined }, { showAgentEffort: true }), '◌ review (1s)');
 });
 
 test('todos show the task in progress, or completion once every item is done', () => {
@@ -422,7 +422,7 @@ test('agent description truncation keeps joined emoji whole', () => {
   const prefix = 'a'.repeat(34);
   const transcript = { agents: [{ id: 'a', type: 'review', description: `${prefix}👩‍💻tail`, status: 'running', startTime: ago(SECOND) }] };
   const config = { display: { showAgents: true } };
-  assert.equal(lines(ctx({ transcript, config }))[2], `◐ review: ${prefix}... (1s)`);
+  assert.equal(lines(ctx({ transcript, config }))[2], `◌ review: ${prefix}... (1s)`);
 });
 
 test('tool target and name truncation keep emoji whole', () => {
@@ -431,7 +431,7 @@ test('tool target and name truncation keep emoji whole', () => {
     { id: '2', name: 'mcp__x__abc😀def', status: 'running', startTime: ago(SECOND) },
   ];
   const config = { display: { showTools: true, toolNameMaxLength: 5 } };
-  assert.equal(lines(ctx({ transcript: { tools }, config }))[2], `◐ Edit: ${'a'.repeat(16)}... | ◐ abc…`);
+  assert.equal(lines(ctx({ transcript: { tools }, config }))[2], `◌ Edit: ${'a'.repeat(16)}... | ◌ abc…`);
 });
 
 test('the environment line names failing MCP servers and respects environmentThreshold', () => {

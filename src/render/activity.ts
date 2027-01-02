@@ -22,7 +22,7 @@ function shortenPath(target: string, maxLength = 20): string {
   return filename.length >= maxLength ? truncateString(filename, maxLength) : `.../${filename}`;
 }
 
-/** `◐ Edit: auth.ts | ✓ Read ×3 | +2 more`: the two newest running tools, then completed counts. */
+/** `◌ Edit: auth.ts | ✓ Read ×3 | +2 more`: the two newest running tools, then completed counts. */
 function toolsLine(f: Frame): string | null {
   const display = f.config?.display;
   const colors = f.config?.colors;
@@ -38,7 +38,7 @@ function toolsLine(f: Frame): string | null {
       // A Bash target is a command line, not a path: keep the program name.
       const shown = !tool.target ? '' : tool.name === 'Bash' ? truncateString(sanitizeDisplayText(tool.target), 20) : shortenPath(tool.target);
       const target = shown ? label(`: ${shown}`, colors) : '';
-      return `${yellow('◐')} ${cyan(shortenToolName(tool.name, maxLength))}${target}`;
+      return `${yellow('◌')} ${cyan(shortenToolName(tool.name, maxLength))}${target}`;
     });
 
   const counts = new Map<string, number>();
@@ -116,7 +116,7 @@ function agentsLine(f: Frame): string | null {
   const clean = (value: unknown, max: number): string => displayLabel(value, max, '...');
   const display = f.config?.display;
   return shown.map((agent) => {
-    const icon = agent.status === 'running' ? yellow('◐') : green('✓');
+    const icon = agent.status === 'running' ? yellow('◌') : green('✓');
     const effort = display?.showAgentEffort ? effortInfo(agent.effort) : null;
     const badge = [shortModel(agent.model), effort && formatEffort(effort, display?.effortFormat)].filter(Boolean).join(' ');
     const description = clean(agent.description, 40);
