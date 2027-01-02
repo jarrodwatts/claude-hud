@@ -4,6 +4,8 @@ All notable changes to Claude HUD will be documented in this file.
 
 ## [Unreleased]
 
+## [0.24.0] - 2027-01-02
+
 ### Changed
 - Effort symbols now match the ones Claude Code shows in its `/model` picker: `○` low, `◐` medium, `●` high, `◉` xhigh, `◈` max. Before, medium to max used `◔` `◑` `◕` `●`, so `●` meant max in the HUD but high in Claude Code. Thanks to @rnoblecodes (#942).
 
