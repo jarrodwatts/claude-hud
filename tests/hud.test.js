@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { ChildProcess, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isHudDisabled } from '../hud.mjs';
+import { isHudDisabled, runCage } from '../hud.mjs';
 import { formatSessionDuration, formatTokens } from '../src/utils/format.ts';
 
 const entry = fileURLToPath(new URL('../hud.mjs', import.meta.url));
@@ -30,6 +30,20 @@ test('isHudDisabled treats any value but an explicit negative as disabled', () =
   for (const value of [undefined, '', ' ', '0', 'false', 'OFF', 'no']) {
     assert.equal(isHudDisabled({ CLAUDE_HUD_DISABLE: value }), false, String(value));
   }
+});
+
+test('a signal before the first render names the signal in the error', {
+  skip: process.platform === 'win32' ? 'Windows terminates the child with an exit code' : false,
+}, async t => {
+  const home = await mkdtemp(path.join(tmpdir(), 'hud-signal-'));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const { spawn } = ChildProcess.prototype;
+  t.mock.method(ChildProcess.prototype, 'spawn', function (options) {
+    const result = spawn.call(this, options);
+    this.kill('SIGTERM');
+    return result;
+  });
+  await assert.rejects(runCage({ env: { HOME: home, CLAUDE_CONFIG_DIR: home } }), /logic terminated by signal SIGTERM/);
 });
 
 test('the CLI renders stdin, stays silent when disabled, and reports bad input', async () => {

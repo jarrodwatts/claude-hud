@@ -235,8 +235,11 @@ export async function runCage({ stdin = null, now = Date.now(), probes = async (
     });
     child.stdin.on('error', () => {});
     child.on('error', (error) => settle(error));
-    child.on('close', (code) => {
-      if (!output) return settle(new Error(`logic exited with code ${code}`));
+    child.on('close', (code, signal) => {
+      if (!output) {
+        const reason = signal ? `logic terminated by signal ${signal}` : `logic exited with code ${code}`;
+        return settle(new Error(reason));
+      }
       const report = stderr.split('\n').findLast((line) => line.startsWith('claude-hud audit '));
       settle(null, audit ? { ...output, outside: report ? JSON.parse(report.slice('claude-hud audit '.length)) : ['no audit report'] } : output);
     });
