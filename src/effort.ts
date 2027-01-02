@@ -7,12 +7,13 @@ export interface EffortInfo {
   symbol: string;
 }
 
+// The symbols Claude Code's /model picker shows for each level.
 const SYMBOLS: Record<string, string> = {
   low: '○',
-  medium: '◔',
-  high: '◑',
-  xhigh: '◕',
-  max: '●',
+  medium: '◐',
+  high: '●',
+  xhigh: '◉',
+  max: '◈',
 };
 
 export function effortInfo(value: unknown): EffortInfo | null {
@@ -27,7 +28,7 @@ export function resolveEffortLevel(effort: StdinData['effort'], ultracodeActive?
   return info && ultracodeActive === true ? { ...info, level: `ultracode(${info.level})` } : info;
 }
 
-/** `◑ high`, `◑`, or `high`, per display.effortFormat. */
+/** `● high`, `●`, or `high`, per display.effortFormat. */
 export function formatEffort(info: EffortInfo, format: EffortFormatMode | undefined): string {
   // The symbol alone can't carry the ultracode marker, so symbol mode keeps the full form.
   if (format === 'symbol' && info.symbol && !info.level.startsWith('ultracode(')) return info.symbol;

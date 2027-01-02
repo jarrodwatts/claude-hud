@@ -27,7 +27,7 @@ function effortSuffix(f: Frame): string {
   return info ? ` ${formatEffort(info, display?.effortFormat)}` : '';
 }
 
-/** `[Opus 5.5 ◑ high | Bedrock]`, or with the provider first when showProvider is on. */
+/** `[Opus 5.5 ● high | Bedrock]`, or with the provider first when showProvider is on. */
 export function modelBadge(f: Frame): string {
   const display = f.config?.display;
   const name = sanitizeDisplayText(formatModelName(resolveModelName(f.stdin, f.transcript, display?.modelSource), display?.modelFormat, display?.modelOverride));
